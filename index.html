@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AFTER HOURS — Endless Life RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #07080f;
+      --bg-phone: #0e111d;
+      --bg-card: #161b2e;
+      --bg-card-hover: #1e253e;
+      --accent-cyan: #22d3ee;
+      --accent-pink: #f43f5e;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 20%, #161b33 0%, #07080f 75%);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
+    /* 9:16 Portrait Mobile Shell on Desktop, Fullscreen on Mobile */
+    #app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      background-color: var(--bg-phone);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    @media (min-width: 500px) {
+      #app-shell {
+        height: min(94dvh, 860px);
+        border-radius: 32px;
+        border: 3px solid #242b42;
+      }
+    }
+
+    /* Custom Scrollbar */
+    .game-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .game-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .game-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Pixelated Canvas Rendering */
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Tactile Game Buttons */
+    .btn-game {
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .btn-game:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Floating Feedback Text */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+      15% { opacity: 1; transform: translate(-50%, -4px) scale(1.05); }
+      80% { opacity: 1; transform: translate(-50%, -32px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(0.95); }
+    }
+    .floating-toast {
+      position: absolute;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpFade 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Event Card Entrance */
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-in {
+      animation: cardPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(34, 211, 238, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(34, 211, 238, 0.55); }
+    }
+    .glow-cyan {
+      animation: pulseGlow 2.8s infinite;
+    }
+
+    .rarity-common { border-color: rgba(148, 163, 184, 0.35); }
+    .rarity-uncommon { border-color: rgba(16, 185, 129, 0.55); box-shadow: inset 0 0 16px rgba(16, 185, 129, 0.08); }
+    .rarity-rare { border-color: rgba(56, 189, 248, 0.65); box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12); }
+    .rarity-legendary { border-color: rgba(251, 191, 36, 0.85); box-shadow: inset 0 0 24px rgba(251, 191, 36, 0.18); }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Floating Toast Layer -->
+    <div id="toast-layer" class="inset-0 pointer-events-none absolute z-50 overflow-hidden"></div>
+
+    <!-- CHARACTER CREATION OVERLAY (Shown on first boot or New Legacy) -->
+    <div id="creation-screen" class="hidden absolute inset-0 z-40 bg-[#0b0e18] flex flex-col justify-between p-5 overflow-y-auto game-scroll">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-widest uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">New Veridia • Arrival</span>
+          <span id="legacy-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Legacy +1</span>
+        </div>
+        <h1 class="font-display text-3xl font-bold tracking-tight text-white">AFTER <span class="text-cyan-400">HOURS</span></h1>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+          One suitcase, £100 in your pocket, a cheap burner phone, and a cramped rented bedroom. Who will you become when the city lights turn on?
+        </p>
+
+        <!-- Name Input -->
+        <div class="mt-4">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Your Name</label>
+          <div class="flex gap-2">
+            <input id="player-name-input" type="text" maxlength="18" value="Alex" placeholder="Enter name..."
+              class="flex-1 bg-[#151a2d] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-cyan-400" />
+            <button id="random-name-btn" type="button" title="Randomize Name"
+              class="btn-game px-3.5 py-2.5 rounded-xl bg-[#1a2138] border border-slate-700 text-slate-300 text-xs font-bold hover:text-white">
+              🎲
+            </button>
+          </div>
+        </div>
+
+        <!-- Starting Archetype -->
+        <div class="mt-4">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Background Perk</label>
+          <div id="archetype-list" class="grid grid-cols-1 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-slate-800/80">
+        <div class="bg-[#131829] rounded-xl p-3 mb-3 border border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-400">Starting Kit:</span>
+          <span class="font-semibold text-emerald-400">£100 • Burner Phone • Room #4B</span>
+        </div>
+        <button id="start-life-btn" type="button"
+          class="btn-game w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-display font-bold text-base tracking-wide shadow-lg shadow-cyan-500/25">
+          STEP INTO THE CITY →
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP HUD & ANIMATED CITY CANVAS -->
+    <header class="shrink-0 bg-[#0d111e] border-b border-slate-800/90 z-20">
+      <!-- Top Resource Strip -->
+      <div class="px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="hud-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/30 to-purple-600/30 border border-cyan-400/40 flex items-center justify-center shrink-0 overflow-hidden">
+            <!-- Mini SVG Avatar -->
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="hud-name" class="font-display font-bold text-sm text-white truncate">Alex</span>
+              <span id="hud-level" class="px-1.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-mono-num text-[10px] font-bold">LV 1</span>
+            </div>
+            <!-- XP Bar -->
+            <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+              <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-400 transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cash & Audio Button -->
+        <div class="flex items-center gap-2">
+          <div class="bg-[#151b2e] border border-emerald-500/30 rounded-xl px-2.5 py-1.5 text-right">
+            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Balance</div>
+            <div id="hud-cash" class="font-mono-num font-bold text-sm text-emerald-400 leading-tight mt-0.5">£100</div>
+          </div>
+          <button id="open-audio-btn" type="button" aria-label="Audio & Settings"
+            class="btn-game w-9 h-9 rounded-xl bg-[#151b2e] border border-slate-700/80 flex items-center justify-center text-slate-300 hover:text-cyan-300">
+            <span id="audio-icon-indicator" class="text-base">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Energy, Mood, Rep Strip -->
+      <div class="px-3.5 pb-2 grid grid-cols-3 gap-2 text-[11px]">
+        <div class="bg-[#131829] rounded-lg px-2 py-1 border border-slate-800/80">
+          <div class="flex justify-between items-center mb-0.5">
+            <span class="text-slate-400 font-medium">⚡ Energy</span>
+            <span id="hud-energy-text" class="font-mono-num font-bold text-amber-300">100/100</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-energy-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="bg-[#131829] rounded-lg px-2 py-1 border border-slate-800/80">
+          <div class="flex justify-between items-center mb-0.5">
+            <span class="text-slate-400 font-medium">✨ Mood</span>
+            <span id="hud-mood-text" class="font-mono-num font-bold text-pink-300">80%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-mood-bar" class="h-full bg-pink-400 transition-all duration-300" style="width: 80%"></div>
+          </div>
+        </div>
+
+        <div class="bg-[#131829] rounded-lg px-2 py-1 border border-slate-800/80 flex flex-col justify-center">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-400 font-medium">👑 Rep</span>
+            <span id="hud-rep-text" class="font-mono-num font-bold text-purple-300">0</span>
+          </div>
+          <div id="hud-title-text" class="text-[9px] text-slate-400 truncate mt-0.5">Unknown</div>
+        </div>
+      </div>
+
+      <!-- Animated Pixel-Art Skyline Banner -->
+      <div class="relative w-full h-24 bg-[#070912] border-t border-slate-800/80 overflow-hidden">
+        <canvas id="city-canvas" class="w-full h-full block"></canvas>
+        <!-- Overlay Location & Time Pill -->
+        <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#0d111e] via-[#0d111e]/75 to-transparent flex items-end justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="banner-loc-icon" class="text-sm">🛏️</span>
+              <h2 id="banner-loc-name" class="font-display font-bold text-sm text-white tracking-tight">Rented Bedroom</h2>
+            </div>
+            <p id="banner-loc-sub" class="text-[10px] text-slate-300/90 truncate max-w-[230px]">Quiet room above a late-night laundromat.</p>
+          </div>
+          <div class="text-right">
+            <div id="banner-day-time" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 font-mono-num text-[10px] font-bold text-cyan-300">
+              DAY 1 • 09:00
+            </div>
+            <div id="banner-weather" class="text-[10px] text-slate-300 mt-0.5 font-medium">
+              🌦️ Light Drizzle
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE GAME VIEWPORT -->
+    <main id="main-viewport" class="flex-1 overflow-y-auto game-scroll p-3.5 space-y-3 pb-24">
+      <!-- Dynamic Tab Content Injected Here -->
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="shrink-0 bg-[#0c101c]/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-1.5 grid grid-cols-5 gap-1 z-20">
+      <button data-tab="actions" class="nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-400 bg-cyan-500/10">
+        <span class="text-lg leading-none">⚡</span>
+        <span class="text-[10px] font-bold mt-1">Hustle</span>
+      </button>
+      <button data-tab="city" class="nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
+        <span class="text-lg leading-none">🗺️</span>
+        <span class="text-[10px] font-semibold mt-1">City</span>
+      </button>
+      <button data-tab="bag" class="nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 relative">
+        <span class="text-lg leading-none">🎒</span>
+        <span class="text-[10px] font-semibold mt-1">Bag</span>
+      </button>
+      <button data-tab="contacts" class="nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 relative">
+        <span class="text-lg leading-none">📱</span>
+        <span class="text-[10px] font-semibold mt-1">Contacts</span>
+        <span id="contacts-badge" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-pink-500"></span>
+      </button>
+      <button data-tab="life" class="nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200">
+        <span class="text-lg leading-none">🏆</span>
+        <span class="text-[10px] font-semibold mt-1">Profile</span>
+      </button>
+    </nav>
+
+    <!-- RANDOM EVENT / ENCOUNTER MODAL -->
+    <div id="event-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="event-card" class="animate-card-in w-full max-w-sm bg-[#14192b] border-2 border-cyan-500/50 rounded-3xl overflow-hidden shadow-2xl">
+        <!-- Event Art Header -->
+        <div id="event-art-banner" class="h-32 relative bg-gradient-to-br from-indigo-950 via-slate-900 to-cyan-950 flex items-center justify-center border-b border-slate-800">
+          <div id="event-svg-holder" class="w-24 h-24 flex items-center justify-center"></div>
+          <span id="event-rarity-pill" class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+            Encounter
+          </span>
+        </div>
+        <!-- Event Body -->
+        <div class="p-4">
+          <h3 id="event-title" class="font-display font-bold text-lg text-white leading-snug">Midnight Offer</h3>
+          <p id="event-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+            Someone taps your shoulder near the neon crosswalk.
+          </p>
+          <div id="event-choices" class="mt-4 space-y-2">
+            <!-- Choices injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINI-GAME / INTERACTIVE MODAL (Dice High-Low, NPC Talk, Legacy) -->
+    <div id="custom-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="custom-modal-box" class="animate-card-in w-full max-w-sm bg-[#14192b] border border-slate-700 rounded-3xl p-4 shadow-2xl max-h-[85dvh] overflow-y-auto game-scroll">
+        <!-- Dynamic Content -->
+      </div>
+    </div>
+
+    <!-- AUDIO & SETTINGS MODAL -->
+    <div id="audio-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="animate-card-in w-full max-w-sm bg-[#14192b] border border-slate-700 rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎛️</span>
+            <h3 class="font-display font-bold text-lg text-white">Sound & City Settings</h3>
+          </div>
+          <button id="close-audio-btn" type="button" class="btn-game w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <!-- Mute Toggle -->
+          <div class="flex items-center justify-between bg-[#1b2238] p-3 rounded-2xl border border-slate-700/70">
+            <div>
+              <div class="font-bold text-white text-sm">Audio Engine</div>
+              <div class="text-slate-400 text-[11px]">Lo-fi synth, rain ambience & SFX</div>
+            </div>
+            <button id="toggle-mute-btn" type="button" class="btn-game px-3.5 py-2 rounded-xl font-bold bg-cyan-500 text-slate-950">
+              ON
+            </button>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-3 bg-[#1b2238] p-3.5 rounded-2xl border border-slate-700/70">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300 font-semibold">Master Volume</span>
+                <span id="vol-master-val" class="font-mono-num text-cyan-300">75%</span>
+              </div>
+              <input id="vol-master" type="range" min="0" max="100" value="75" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300 font-semibold">Lo-Fi Music & Ambience</span>
+                <span id="vol-music-val" class="font-mono-num text-purple-300">55%</span>
+              </div>
+              <input id="vol-music" type="range" min="0" max="100" value="55" class="w-full accent-purple-400 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300 font-semibold">Sound Effects (SFX)</span>
+                <span id="vol-sfx-val" class="font-mono-num text-emerald-300">80%</span>
+              </div>
+              <input id="vol-sfx" type="range" min="0" max="100" value="80" class="w-full accent-emerald-400 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Save Management -->
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-emerald-400 font-medium">✓ Auto-save active</span>
+            <button id="hard-reset-btn" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-semibold hover:bg-rose-500/25">
+              Reset Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AFTER HOURS — PROCEDURAL WEB AUDIO ENGINE
+     * Synthesizes UI clicks, coin drops, level-up arpeggios, item chimes,
+     * filtered pink-noise city rain ambience, and location-reactive lo-fi chords.
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.musicGain = null;
+        this.sfxGain = null;
+        this.ambienceGain = null;
+        this.isInitialized = false;
+        this.isPlayingBg = false;
+        this.chordTimer = null;
+        this.stepIndex = 0;
+
+        const saved = JSON.parse(localStorage.getItem('afterhours_audio') || 'null');
+        this.settings = saved || {
+          muted: false,
+          master: 0.75,
+          music: 0.55,
+          sfx: 0.80
+        };
+      }
+
+      saveSettings() {
+        localStorage.setItem('afterhours_audio', JSON.stringify(this.settings));
+      }
+
+      init() {
+        if (this.isInitialized) {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+
+          this.masterGain = this.ctx.createGain();
+          this.musicGain = this.ctx.createGain();
+          this.sfxGain = this.ctx.createGain();
+          this.ambienceGain = this.ctx.createGain();
+
+          this.musicGain.connect(this.masterGain);
+          this.ambienceGain.connect(this.musicGain);
+          this.sfxGain.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+
+          this.applyVolumes();
+          this.startRainAmbience();
+          this.startLoFiLoop();
+          this.isInitialized = true;
+        } catch (e) {
+          console.warn('Web Audio not available:', e);
+        }
+      }
+
+      applyVolumes() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const m = this.settings.muted ? 0 : this.settings.master;
+        this.masterGain.gain.setTargetAtTime(m, now, 0.04);
+        this.musicGain.gain.setTargetAtTime(this.settings.music * 0.45, now, 0.04);
+        this.sfxGain.gain.setTargetAtTime(this.settings.sfx * 0.65, now, 0.04);
+      }
+
+      setWeatherAmbience(weather) {
+        if (!this.ambienceGain || !this.ctx) return;
+        const level = weather === 'Downpour' ? 0.24 : weather === 'Drizzle' ? 0.13 : 0.05;
+        this.ambienceGain.gain.setTargetAtTime(level, this.ctx.currentTime, 0.4);
+      }
+
+      startRainAmbience() {
+        // Generate 3-second looping soft pink noise buffer for rain/city hum
+        const bufferSize = this.ctx.sampleRate * 3;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 680;
+
+        this.ambienceGain.gain.value = 0.12;
+        noise.connect(filter);
+        filter.connect(this.ambienceGain);
+        noise.start();
+      }
+
+      startLoFiLoop() {
+        if (this.isPlayingBg) return;
+        this.isPlayingBg = true;
+
+        // Lush neo-soul / chill lo-fi chord progressions (MIDI notes)
+        const progressions = [
+          [
+            [53, 57, 60, 64, 67], // Fmaj9
+            [52, 55, 59, 62, 67], // Em7
+            [50, 53, 57, 60, 64], // Dm9
+            [48, 52, 55, 59, 62]  // Cmaj9
+          ],
+          [
+            [57, 60, 64, 67, 71], // Am9
+            [53, 57, 60, 64, 67], // Fmaj9
+            [55, 59, 62, 65, 69], // G13
+            [52, 55, 59, 62, 66]  // Em9
+          ]
+        ];
+
+        const playChord = () => {
+          if (!this.ctx || this.settings.muted || this.settings.music <= 0.01) {
+            this.chordTimer = setTimeout(playChord, 2600);
+            return;
+          }
+          if (this.ctx.state === 'suspended') {
+            this.chordTimer = setTimeout(playChord, 2600);
+            return;
+          }
+
+          const locId = window.gameState ? window.gameState.location : 'bedroom';
+          const progIdx = (locId === 'entertainment' || locId === 'underground' || locId === 'secret_vault') ? 1 : 0;
+          const chord = progressions[progIdx][this.stepIndex % 4];
+          this.stepIndex++;
+
+          const now = this.ctx.currentTime;
+          chord.forEach((midi, idx) => {
+            const freq = 440 * Math.pow(2, (midi - 69) / 12);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const filter = this.ctx.createBiquadFilter();
+
+            osc.type = idx === 0 ? 'sine' : 'triangle';
+            // Subtle lo-fi pitch drift
+            osc.detune.value = (Math.random() - 0.5) * 10;
+            osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(820, now);
+
+            const noteStart = now + idx * 0.04;
+            gain.gain.setValueAtTime(0.0001, noteStart);
+            gain.gain.linearRampToValueAtTime(0.065, noteStart + 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.0008, noteStart + 2.55);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc.start(noteStart);
+            osc.stop(noteStart + 2.65);
+          });
+
+          this.chordTimer = setTimeout(playChord, 2700);
+        };
+
+        playChord();
+      }
+
+      playTone(freq, type = 'sine', duration = 0.12, vol = 0.25, delay = 0, slideTo = null) {
+        if (!this.ctx || this.settings.muted || this.settings.sfx <= 0.01) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      click() {
+        this.init();
+        this.playTone(540, 'triangle', 0.055, 0.18, 0, 380);
+      }
+
+      tab() {
+        this.init();
+        this.playTone(440, 'sine', 0.06, 0.15, 0, 620);
+      }
+
+      coin() {
+        this.init();
+        this.playTone(987.77, 'sine', 0.09, 0.24, 0);
+        this.playTone(1318.51, 'sine', 0.22, 0.26, 0.065);
+      }
+
+      itemFound(isRare = false) {
+        this.init();
+        if (isRare) {
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+            this.playTone(f, 'triangle', 0.28, 0.25, i * 0.065);
+          });
+        } else {
+          this.playTone(587.33, 'triangle', 0.12, 0.22, 0);
+          this.playTone(880, 'triangle', 0.2, 0.22, 0.07);
+        }
+      }
+
+      levelUp() {
+        this.init();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.24, 0.3, i * 0.09);
+        });
+      }
+
+      fail() {
+        this.init();
+        this.playTone(260, 'sawtooth', 0.16, 0.16, 0, 180);
+        this.playTone(190, 'sawtooth', 0.24, 0.16, 0.12, 130);
+      }
+
+      eventPopup() {
+        this.init();
+        this.playTone(392, 'sine', 0.12, 0.2, 0);
+        this.playTone(523.25, 'sine', 0.18, 0.22, 0.08);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * GAME DATA & CONTENT DEFINITIONS (New Veridia)
+     * ============================================================================
+     */
+    const ARCHETYPES = [
+      {
+        id: 'streetwise',
+        name: 'Streetwise',
+        icon: '🧥',
+        tag: '+2 Street Smarts • +1 Luck',
+        desc: 'You read alleys, body language, and shady deals before anyone speaks.',
+        bonuses: { street: 2, luck: 1 },
+        startItem: 'lucky_coin'
+      },
+      {
+        id: 'charismatic',
+        name: 'Charismatic',
+        icon: '✨',
+        tag: '+2 Charm • +10 Reputation',
+        desc: 'Doors open when you smile. People remember your name and offer favors.',
+        bonuses: { charm: 2 },
+        repBonus: 10,
+        startItem: 'vintage_shades'
+      },
+      {
+        id: 'techsavvy',
+        name: 'Tech-Savvy',
+        icon: '💻',
+        tag: '+2 Intellect • +£40 Cash',
+        desc: 'Fluent in code, crypto markets, and bypassing digital dead-ends.',
+        bonuses: { intellect: 2 },
+        cashBonus: 40,
+        startItem: 'cyber_deck'
+      },
+      {
+        id: 'hustler',
+        name: 'Relentless Hustler',
+        icon: '⚡',
+        tag: '+2 Hustle • +15 Max Energy',
+        desc: 'Built for double shifts, side-gigs, and turning sweat into capital.',
+        bonuses: { hustle: 2 },
+        energyBonus: 15,
+        startItem: 'energy_thermos'
+      }
+    ];
+
+    const ITEMS_DB = {
+      burner_phone: { id: 'burner_phone', name: 'Cheap Burner Phone', type: 'gear', rarity: 'common', icon: '📱', price: 25, desc: 'Cracked screen, holds a charge. Keeps you connected.' },
+      lucky_coin: { id: 'lucky_coin', name: 'Tarnished 1977 Coin', type: 'gear', rarity: 'uncommon', icon: '🪙', price: 65, stat: { luck: 2 }, desc: '+2 Luck. Flips heads when it matters most.' },
+      vintage_shades: { id: 'vintage_shades', name: 'Amber Aviators', type: 'gear', rarity: 'uncommon', icon: '🕶️', price: 90, stat: { charm: 2 }, desc: '+2 Charm. Instant late-night mystique.' },
+      cyber_deck: { id: 'cyber_deck', name: 'Pocket Micro-Deck', type: 'gear', rarity: 'rare', icon: '📟', price: 180, stat: { intellect: 3 }, desc: '+3 Intellect. Runs scripts and market scanners.' },
+      energy_thermos: { id: 'energy_thermos', name: 'Insulated Brew Flask', type: 'gear', rarity: 'uncommon', icon: '☕', price: 75, stat: { hustle: 2 }, desc: '+2 Hustle. Keeps midnight fuel piping hot.' },
+      street_sneakers: { id: 'street_sneakers', name: 'Neon-Sole Runners', type: 'gear', rarity: 'uncommon', icon: '👟', price: 120, stat: { hustle: 2, street: 1 }, desc: '+2 Hustle, +1 Street Smarts. Fast across wet pavement.' },
+      tailored_coat: { id: 'tailored_coat', name: 'Midnight Trench Coat', type: 'gear', rarity: 'rare', icon: '🧥', price: 320, stat: { charm: 3, street: 2 }, desc: '+3 Charm, +2 Street Smarts. Commands respect downtown.' },
+      holo_watch: { id: 'holo_watch', name: 'Chrono-Vibe Watch', type: 'gear', rarity: 'legendary', icon: '⌚', price: 950, stat: { charm: 3, intellect: 3, luck: 2 }, desc: '+3 Charm, +3 Intellect, +2 Luck. A status icon.' },
+
+      // Consumables
+      street_ramen: { id: 'street_ramen', name: 'Spicy Midnight Ramen', type: 'consumable', rarity: 'common', icon: '🍜', price: 14, energy: 25, mood: 10, desc: 'Restores +25 Energy & +10 Mood.' },
+      double_espresso: { id: 'double_espresso', name: 'Veridia Double Shot', type: 'consumable', rarity: 'common', icon: '🥤', price: 18, energy: 35, mood: 4, desc: 'Restores +35 Energy & +4 Mood.' },
+      neon_tonic: { id: 'neon_tonic', name: 'Synth-Berry Elixir', type: 'consumable', rarity: 'uncommon', icon: '🧪', price: 45, energy: 55, mood: 20, desc: 'Restores +55 Energy & +20 Mood.' },
+      mystery_box: { id: 'mystery_box', name: 'Unclaimed Courier Box', type: 'mystery', rarity: 'rare', icon: '📦', price: 110, desc: 'Contains random cash, rare gear, or a collectible relic!' },
+
+      // Vehicles
+      escooter: { id: 'escooter', name: 'Foldable E-Scooter', type: 'vehicle', rarity: 'uncommon', icon: '🛴', price: 260, stat: { hustle: 2 }, desc: 'Cuts travel fatigue & boosts Hustle +2.' },
+      vintage_coupe: { id: 'vintage_coupe', name: '1989 Veridia GT Coupe', type: 'vehicle', rarity: 'rare', icon: '🚗', price: 1450, stat: { charm: 4, street: 2 }, desc: 'Purrs like thunder. +4 Charm, +2 Street Smarts.' },
+      hover_bike: { id: 'hover_bike', name: 'Stratos Pulse Bike', type: 'vehicle', rarity: 'legendary', icon: '🏍️', price: 4200, stat: { hustle: 5, charm: 4, luck: 2 }, desc: 'Top-tier street legend ride. +5 Hustle, +4 Charm, +2 Luck.' },
+
+      // Collectibles (3 Sets of 3)
+      relic_cassette: { id: 'relic_cassette', name: 'Chrome Demo Tape', type: 'collectible', set: 'Vinyl & Tape Classics', rarity: 'uncommon', icon: '📼', price: 140, desc: 'Unreleased 1994 Veridia underground beat tape.' },
+      relic_vinyl: { id: 'relic_vinyl', name: 'Holographic LP Record', type: 'collectible', set: 'Vinyl & Tape Classics', rarity: 'rare', icon: '💿', price: 310, desc: 'Shimmering translucent pressing that glows under UV light.' },
+      relic_synth: { id: 'relic_synth', name: 'Mini Pocket Drum-Box', type: 'collectible', set: 'Vinyl & Tape Classics', rarity: 'legendary', icon: '🎹', price: 680, desc: 'Signed by Veridia’s first pirate radio DJ.' },
+
+      relic_neon_cat: { id: 'relic_neon_cat', name: 'Mini Neon Lucky Cat', type: 'collectible', set: 'Neon Relics', rarity: 'uncommon', icon: '🐱', price: 150, desc: 'Waves endlessly in cyan light.' },
+      relic_prism: { id: 'relic_prism', name: 'Shattered Skyscraper Prism', type: 'collectible', set: 'Neon Relics', rarity: 'rare', icon: '💎', price: 360, desc: 'Refracts city lights into miniature rainbows.' },
+      relic_core: { id: 'relic_core', name: 'Zero-Point Dynamo', type: 'collectible', set: 'Neon Relics', rarity: 'legendary', icon: '🔮', price: 790, desc: 'Hums softly in the palm of your hand.' },
+
+      keycard_velvet: { id: 'keycard_velvet', name: 'Velvet Vault Keycard', type: 'collectible', set: 'Cryptic Keycards', rarity: 'rare', icon: '💳', price: 280, desc: 'Unlocks The Velvet Vault secret club!' },
+      keycard_sky: { id: 'keycard_sky', name: 'Observatory Pass', type: 'collectible', set: 'Cryptic Keycards', rarity: 'rare', icon: '🎫', price: 340, desc: 'Grants elevator access to the Rooftop Observatory!' },
+      keycard_obsidian: { id: 'keycard_obsidian', name: 'Obsidian Cipher Chip', type: 'collectible', set: 'Cryptic Keycards', rarity: 'legendary', icon: '🗝️', price: 850, desc: 'Grants entry to the Black Market Bazaar!' }
+    };
+
+    const COLLECTIBLE_SETS = [
+      { name: 'Vinyl & Tape Classics', items: ['relic_cassette', 'relic_vinyl', 'relic_synth'], bonusText: '+3 Charm & +15% Mood gain', stat: { charm: 3 } },
+      { name: 'Neon Relics', items: ['relic_neon_cat', 'relic_prism', 'relic_core'], bonusText: '+3 Luck & +15% Cash drops', stat: { luck: 3 } },
+      { name: 'Cryptic Keycards', items: ['keycard_velvet', 'keycard_sky', 'keycard_obsidian'], bonusText: '+3 Intellect & +3 Street Smarts', stat: { intellect: 3, street: 3 } }
+    ];
+
+    const ROOM_UPGRADES = [
+      { id: 'espresso_bar', name: 'Countertop Espresso Bar', cost: 180, icon: '☕', desc: '+15 Max Energy & +10 Energy every morning.' },
+      { id: 'neon_studio', name: 'Neon Streaming & Synth Desk', cost: 420, icon: '🖥️', desc: '+2 Intellect, +1 Charm & unlocks Side-Stream income (+£35/day).' },
+      { id: 'sky_loft', name: 'Panoramic Skyline Loft', cost: 1250, icon: '🏙️', desc: '+25 Max Energy, +3 Reputation/day & +20 Mood on sleep.' },
+      { id: 'vault_safe', name: 'Biometric Trophy Vault', cost: 2400, icon: '🔐', desc: 'Generates +4% daily compound interest on your cash balance!' }
+    ];
+
+    const BUSINESSES = [
+      { id: 'biz_cart', name: 'Late-Night Bao & Coffee Cart', cost: 350, dailyIncome: 65, reqRep: 5, icon: '🥟', desc: 'Feeds night-shift workers in the Residential District.' },
+      { id: 'biz_arcade', name: 'Retro Pixel Arcade Corner', cost: 950, dailyIncome: 165, reqRep: 20, icon: '🕹️', desc: 'Token machines & weekend tournaments pull steady crowds.' },
+      { id: 'biz_studio', name: 'After-Hours Indie Record Label', cost: 2200, dailyIncome: 380, reqRep: 45, icon: '🎧', desc: 'Presses limited vinyl and streams synth beats worldwide.' },
+      { id: 'biz_ventures', name: 'Veridia Angel Syndicate', cost: 5000, dailyIncome: 890, reqRep: 85, icon: '📈', desc: 'Equity stakes in rising neon-tech startups.' }
+    ];
+
+    const LOCATIONS = [
+      {
+        id: 'bedroom',
+        name: 'Rented Bedroom',
+        district: 'Home Base',
+        icon: '🛏️',
+        unlocked: true,
+        desc: 'Your personal sanctuary above the laundromat. Rest, upgrade, and plan.',
+        actions: [
+          { id: 'power_nap', name: 'Power Nap (2h)', desc: 'Quick recharge on your lumpy mattress.', time: 2, energy: 30, mood: 8, xp: 8, type: 'rest' },
+          { id: 'sleep_night', name: 'Sleep Until Morning (Next Day)', desc: 'Full energy recovery, collect daily business income & refresh shops.', time: 8, energy: 100, mood: 15, xp: 15, type: 'sleep' },
+          { id: 'browse_net', name: 'Browse Night Forums (1h)', desc: 'Scan gig boards, crypto whispers, and city rumors.', time: 1, energy: -8, mood: 5, xp: 16, skill: 'intellect', eventChance: 0.45 }
+        ]
+      },
+      {
+        id: 'residential',
+        name: 'Residential District',
+        district: 'Lantern Row',
+        icon: '🏘️',
+        unlocked: true,
+        desc: 'Brick walk-ups, steaming noodle stalls, and friendly neighbors.',
+        actions: [
+          { id: 'courier_run', name: 'Local Parcel Delivery (2h)', desc: 'Reliable footwork dropping packages across Lantern Row.', time: 2, energy: -18, cash: [24, 38], xp: 22, skill: 'hustle', eventChance: 0.35 },
+          { id: 'thrift_hunt', name: 'Rummage Thrift Alley (2h)', desc: 'Dig through vintage crates for hidden gems or oddities.', time: 2, energy: -15, cash: [-5, 15], xp: 24, skill: 'luck', itemChance: 0.42, eventChance: 0.4 },
+          { id: 'street_chat', name: 'Hang Out at Noodle Stall (1h)', desc: 'Warm broth, local gossip, and raising your neighborhood rep.', time: 1, energy: -6, cash: [-10, -10], mood: 16, rep: 2, xp: 18, skill: 'charm', eventChance: 0.45 }
+        ]
+      },
+      {
+        id: 'shopping',
+        name: 'Shopping District',
+        district: 'Prism Arcade',
+        icon: '🛍️',
+        unlocked: true,
+        desc: 'Holographic storefronts, boutique tailors, and pawn brokers.',
+        actions: [
+          { id: 'promo_gig', name: 'Pop-Up Brand Ambassador (2h)', desc: 'Charm shoppers into trying new neon-wear.', time: 2, energy: -18, cash: [30, 50], rep: 2, xp: 25, skill: 'charm', eventChance: 0.35 },
+          { id: 'flip_deals', name: 'Arbitrage Pawn Flipping (2h)', desc: 'Spot underpriced goods and resell them two blocks over.', time: 2, energy: -16, cash: [18, 68], xp: 28, skill: 'street', eventChance: 0.45 },
+          { id: 'open_market', name: 'Browse Daily Boutique & Market', desc: 'Inspect rotating gear, consumables, vehicles & mystery boxes.', time: 0, energy: 0, type: 'shop' }
+        ]
+      },
+      {
+        id: 'business',
+        name: 'Business District',
+        district: 'Helios Towers',
+        icon: '🏢',
+        unlocked: true,
+        desc: 'Glass skyscrapers, espresso bars, and high-stakes venture deals.',
+        actions: [
+          { id: 'freelance_sprint', name: 'Data & Pitch Consulting (3h)', desc: 'Analyze deck metrics for stressed startup founders.', time: 3, energy: -26, cash: [55, 92], xp: 36, skill: 'intellect', eventChance: 0.38 },
+          { id: 'rooftop_mixer', name: 'Executive Espresso Mixer (2h)', desc: 'Rub shoulders with angel investors and climb the social ladder.', time: 2, energy: -18, cash: [-15, 25], rep: 4, xp: 32, skill: 'charm', eventChance: 0.5 },
+          { id: 'venture_board', name: 'Manage City Businesses', desc: 'Invest in passive businesses that pay daily dividends.', time: 0, energy: 0, type: 'business' }
+        ]
+      },
+      {
+        id: 'entertainment',
+        name: 'Entertainment District',
+        district: 'Neon Strip',
+        icon: '🎰',
+        unlocked: true,
+        desc: 'Synth-wave clubs, underground dice parlors, and midnight stages.',
+        actions: [
+          { id: 'dice_parlor', name: 'High-Low Neon Dice (Mini-Game)', desc: 'Wager cash against the house in a thrilling 3-round streak!', time: 1, energy: -8, type: 'minigame_dice' },
+          { id: 'open_mic', name: 'Midnight Stage Performance (2h)', desc: 'Take the mic—win tips and fame if your Charm holds!', time: 2, energy: -20, cash: [20, 85], rep: 4, mood: 14, xp: 34, skill: 'charm', eventChance: 0.45 },
+          { id: 'vip_bouncer', name: 'VIP Door Security Shift (3h)', desc: 'Keep the velvet rope orderly after midnight.', time: 3, energy: -28, cash: [62, 98], rep: 2, xp: 35, skill: 'street', eventChance: 0.35 }
+        ]
+      },
+      {
+        id: 'industrial',
+        name: 'Industrial & Docks',
+        district: 'Pier 9',
+        icon: '🚢',
+        unlocked: true,
+        desc: 'Rusty shipping containers, midnight freight, and risky side-hustles.',
+        actions: [
+          { id: 'dock_shift', name: 'Heavy Cargo Night Shift (3h)', desc: 'Hard physical labor that pays dependable cash.', time: 3, energy: -32, cash: [68, 105], xp: 38, skill: 'hustle', eventChance: 0.3 },
+          { id: 'crate_salvage', name: 'Unclaimed Crate Salvage (2h)', desc: 'Pry open water-logged containers for rare parts & relics.', time: 2, energy: -22, cash: [10, 45], xp: 34, skill: 'street', itemChance: 0.52, eventChance: 0.5 },
+          { id: 'fixer_contract', name: 'Shady Fixer Dead-Drop (2h)', desc: 'High risk, high reward courier run with no questions asked.', time: 2, energy: -22, cash: [50, 145], rep: 3, xp: 44, skill: 'street', eventChance: 0.65 }
+        ]
+      },
+      {
+        id: 'secret_vault',
+        name: 'The Velvet Vault',
+        district: 'Secret Underground',
+        icon: '🥂',
+        unlockHint: 'Requires Rep 25+ OR Velvet Vault Keycard',
+        desc: 'Hidden behind a bookshelf in Neon Strip. High-rollers and rare artifacts.',
+        actions: [
+          { id: 'vault_heist_poker', name: 'High-Stakes Salon Table (2h)', desc: 'Outsmart New Veridia’s sharpest minds for major payouts.', time: 2, energy: -22, cash: [110, 240], rep: 5, xp: 58, skill: 'intellect', eventChance: 0.55 },
+          { id: 'relic_auction', name: 'Secret Curio Auction (2h)', desc: 'Bid or broker rare collectibles among eccentric elites.', time: 2, energy: -16, cash: [40, 120], xp: 52, skill: 'charm', itemChance: 0.6, eventChance: 0.5 }
+        ]
+      },
+      {
+        id: 'observatory',
+        name: 'Rooftop Observatory',
+        district: 'Cloudline Spire',
+        icon: '🔭',
+        unlockHint: 'Requires Level 5+ OR Observatory Pass',
+        desc: 'Above the neon fog. Clear stars, serene focus, and cosmic inspiration.',
+        actions: [
+          { id: 'stargaze', name: 'Midnight Stargazing (2h)', desc: 'Massive mood boost and rare moments of clarity.', time: 2, energy: 25, mood: 35, xp: 48, skill: 'luck', eventChance: 0.5 },
+          { id: 'signal_decode', name: 'Deep-Sky Signal Decoding (3h)', desc: 'Analyze orbital data streams for lucrative tech bounties.', time: 3, energy: -24, cash: [130, 260], xp: 65, skill: 'intellect', itemChance: 0.45, eventChance: 0.45 }
+        ]
+      }
+    ];
+
+    const NPCS = [
+      {
+        id: 'mina',
+        name: 'Mina Chen',
+        role: 'Night Market Broker',
+        location: 'Shopping District',
+        color: '#22d3ee',
+        hair: '#0f172a',
+        accent: '#f43f5e',
+        bio: 'Knows the true value of every microchip, vinyl record, and rumor in New Veridia.',
+        giftPref: 'relic_cassette',
+        quest: { title: 'Lost Signal', desc: 'Bring Mina a Chrome Demo Tape or reach Street Smarts 5.', reqSkill: 'street', reqVal: 5, rewardCash: 220, rewardRep: 12 },
+        quotes: [
+          "Everything in this city has two prices: what the tag says, and what it costs after midnight.",
+          "Keep your pockets zipped near Pier 9 unless you're looking for trouble—or profit.",
+          "You're starting to walk like you actually own a piece of this skyline."
+        ]
+      },
+      {
+        id: 'arthur',
+        name: 'Arthur Pendelton',
+        role: 'Eccentric Clockmaker & Collector',
+        location: 'Residential District',
+        color: '#fbbf24',
+        hair: '#e2e8f0',
+        accent: '#a855f7',
+        bio: 'Collects pre-neon mechanical wonders and pays handsomely for curiosities.',
+        giftPref: 'relic_prism',
+        quest: { title: 'Refraction Theory', desc: 'Reach Intellect 5 to help Arthur calibrate his lunar pendulum.', reqSkill: 'intellect', reqVal: 5, rewardCash: 280, rewardRep: 15 },
+        quotes: [
+          "Digital clocks rush people! A brass gear understands patience.",
+          "If you ever stumble across a Shattered Skyscraper Prism, bring it straight to me.",
+          "Ah, my favorite young entrepreneur! Have you been getting enough sleep?"
+        ]
+      },
+      {
+        id: 'jax',
+        name: 'Jax Mercer',
+        role: 'Dockside Mechanic & Racer',
+        location: 'Industrial & Docks',
+        color: '#f97316',
+        hair: '#7c2d12',
+        accent: '#22d3ee',
+        bio: 'Builds custom street machines out of salvaged Pier 9 parts.',
+        giftPref: 'double_espresso',
+        quest: { title: 'Midnight Tuning', desc: 'Reach Hustle 5 to help Jax finish a turbo manifold build.', reqSkill: 'hustle', reqVal: 5, rewardCash: 260, rewardRep: 14 },
+        quotes: [
+          "Smell that? Ozone, rain, and high-octane ambition.",
+          "A good pair of boots or a tuned ride turns a 40-minute walk into a 6-minute blur.",
+          "Respect isn't handed out in boardrooms—it's earned when the rain starts pouring."
+        ]
+      },
+      {
+        id: 'evelyn',
+        name: 'Evelyn Vance',
+        role: 'Venture Angel & Socialite',
+        location: 'Business District',
+        color: '#a855f7',
+        hair: '#fef08a',
+        accent: '#10b981',
+        bio: 'Controls millions in seed capital and backs bold newcomers with spark.',
+        giftPref: 'relic_core',
+        quest: { title: 'Proof of Concept', desc: 'Reach Charm 5 & Reputation 20 to pitch Evelyn directly.', reqSkill: 'charm', reqVal: 5, rewardCash: 500, rewardRep: 25 },
+        quotes: [
+          "Everyone pitches me spreadsheets. Show me someone who understands people.",
+          "Own assets that earn while you sleep, darling. That is the real secret.",
+          "I've got my eye on your progress. Don't disappoint me."
+        ]
+      },
+      {
+        id: 'barnaby',
+        name: 'Barnaby',
+        role: 'Three-Legged Lucky Alley Cat',
+        location: 'Residential District',
+        color: '#10b981',
+        hair: '#334155',
+        accent: '#fbbf24',
+        bio: 'Purrs like a vintage engine. Feeding him ramen brings uncanny good fortune.',
+        giftPref: 'street_ramen',
+        quest: { title: 'Nine Lives Blessing', desc: 'Reach Luck 4 to become Barnaby’s chosen human.', reqSkill: 'luck', reqVal: 4, rewardCash: 150, rewardRep: 10 },
+        quotes: [
+          "*Mrrrp?* Barnaby headbutts your shin and drops a shiny bottlecap at your feet.",
+          "*Purrrrr...* Barnaby curls beside you, radiating pure good luck.",
+          "Barnaby stares intently at an alley corner—you spot a £10 note wedged under a grate!"
+        ]
+      }
+    ];
+
+    const RANDOM_EVENTS = [
+      {
+        id: 'dropped_wallet',
+        title: 'Bulging Leather Wallet',
+        rarity: 'Uncommon',
+        icon: '👛',
+        desc: 'Half-hidden beneath a glowing vending machine lies a designer wallet stuffed with crisp notes and an ID badge.',
+        choices: [
+          {
+            label: 'Return it to the owner at Helios Towers',
+            skill: 'charm',
+            baseChance: 0.78,
+            success: { cash: 65, rep: 8, mood: 12, xp: 35, text: 'The grateful executive insists you take a £65 finder’s reward and praises your integrity!' },
+            fail: { cash: 15, rep: 3, xp: 20, text: 'Reception takes the wallet with a rushed thank-you, handing you £15 for cab fare.' }
+          },
+          {
+            label: 'Pocket the cash & leave the ID',
+            skill: 'street',
+            baseChance: 0.65,
+            success: { cash: 110, rep: -3, xp: 28, text: 'Clean getaway. You count £110 in the stairwell.' },
+            fail: { cash: -20, rep: -6, mood: -10, xp: 15, text: 'A security camera caught you! You pay a quick £20 hush fine to avoid trouble.' }
+          }
+        ]
+      },
+      {
+        id: 'street_busker',
+        title: 'Synth-Sax Duet Challenge',
+        rarity: 'Common',
+        icon: '🎷',
+        desc: 'A street musician with a glowing neon saxophone invites someone from the crowd to improvise rhythm.',
+        choices: [
+          {
+            label: 'Jump in and hype the crowd',
+            skill: 'charm',
+            baseChance: 0.62,
+            success: { cash: 48, rep: 5, mood: 18, xp: 30, text: 'The crowd erupts! Tourists toss £48 into the case and share half with you.' },
+            fail: { mood: -5, xp: 15, text: 'You lose the beat halfway through, though everyone laughs it off good-naturedly.' }
+          },
+          {
+            label: 'Tip £5 and enjoy the show',
+            skill: 'luck',
+            baseChance: 0.95,
+            success: { cash: -5, mood: 22, rep: 2, xp: 20, text: 'Pure midnight magic. Your stress melts away as rain hisses on the awning.' },
+            fail: { cash: -5, mood: 15, xp: 15, text: 'A great tune to pause your busy night.' }
+          }
+        ]
+      },
+      {
+        id: 'crypto_usb',
+        title: 'Encrypted Drive in the Rain',
+        rarity: 'Rare',
+        icon: '💾',
+        desc: 'You spot a waterproof titanium USB drive taped under a payphone booth.',
+        choices: [
+          {
+            label: 'Crack the cipher on your device',
+            skill: 'intellect',
+            baseChance: 0.52,
+            success: { cash: 195, xp: 55, item: 'keycard_velvet', text: 'Jackpot! Inside is a £195 bounty wallet AND a digital Velvet Vault Keycard!' },
+            fail: { energy: -10, xp: 22, text: 'Military-grade encryption wipes itself after three failed attempts.' }
+          },
+          {
+            label: 'Sell it unopened to a Night Broker',
+            skill: 'street',
+            baseChance: 0.75,
+            success: { cash: 85, rep: 3, xp: 32, text: 'No questions asked—you walk away £85 richer.' },
+            fail: { cash: 25, xp: 18, text: 'The broker claims it’s mostly junk data and tosses you £25.' }
+          }
+        ]
+      },
+      {
+        id: 'meteor_shard',
+        title: 'Crimson Neon Meteorite',
+        rarity: 'Legendary',
+        icon: '☄️',
+        desc: 'A sizzling streak tears through the smog and embeds a warm, glowing crystal into an empty planter!',
+        choices: [
+          {
+            label: 'Carefully extract the core',
+            skill: 'luck',
+            baseChance: 0.68,
+            success: { cash: 150, rep: 12, xp: 85, item: 'relic_core', text: 'Unbelievable! You recover a Zero-Point Dynamo crystal and £150 from stunned onlookers!' },
+            fail: { cash: 60, xp: 40, text: 'The outer shell fractures, leaving £60 worth of shimmering stardust.' }
+          }
+        ]
+      },
+      {
+        id: 'mystery_courier',
+        title: 'Urgent Red Envelope',
+        rarity: 'Uncommon',
+        icon: '🧧',
+        desc: 'A breathless cyclist skids to a halt: "My chain snapped! Get this to Helios Towers in 15 minutes and keep the tip!"',
+        choices: [
+          {
+            label: 'Sprint through the shortcut alleys',
+            skill: 'hustle',
+            baseChance: 0.66,
+            success: { cash: 95, rep: 4, energy: -10, xp: 42, text: 'Delivered with 30 seconds to spare! The recipient hands you a crisp £95.' },
+            fail: { energy: -12, cash: 20, xp: 20, text: 'A drawbridge delays you, earning a reduced £20 late fee.' }
+          },
+          {
+            label: 'Decline politely',
+            skill: 'luck',
+            baseChance: 1.0,
+            success: { mood: 2, xp: 10, text: 'You save your energy for your own plans.' },
+            fail: { xp: 10, text: 'You move on.' }
+          }
+        ]
+      }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_cash', name: 'Pocket Change No More', desc: 'Accumulate £250 in cash.', icon: '💷', check: s => s.cash >= 250 },
+      { id: 'thousand_club', name: 'Four-Figure Club', desc: 'Accumulate £1,000 in cash.', icon: '💰', check: s => s.cash >= 1000 },
+      { id: 'tycoon', name: 'New Veridia Mogul', desc: 'Accumulate £5,000 in cash.', icon: '👑', check: s => s.cash >= 5000 },
+      { id: 'level_5', name: 'City Regular', desc: 'Reach Character Level 5.', icon: '⭐', check: s => s.level >= 5 },
+      { id: 'level_10', name: 'After-Hours Legend', desc: 'Reach Character Level 10.', icon: '🌟', check: s => s.level >= 10 },
+      { id: 'rep_25', name: 'Known Face', desc: 'Reach 25 Reputation.', icon: '🎭', check: s => s.rep >= 25 },
+      { id: 'collector_3', name: 'Curio Hunter', desc: 'Own 3 or more Collectibles.', icon: '🔮', check: s => s.inventory.filter(id => ITEMS_DB[id]?.type === 'collectible').length >= 3 },
+      { id: 'business_owner', name: 'Passive Income', desc: 'Own your first city business.', icon: '🏢', check: s => s.businesses.length >= 1 },
+      { id: 'home_sweet', name: 'Cozy Upgrade', desc: 'Install 2 or more apartment upgrades.', icon: '🛋️', check: s => s.upgrades.length >= 2 },
+      { id: 'vehicle_owner', name: 'Wheels on Neon', desc: 'Acquire any vehicle.', icon: '🚗', check: s => Boolean(s.equipped.vehicle) },
+      { id: 'best_friends', name: 'Inner Circle', desc: 'Reach 60+ Affinity with any NPC.', icon: '🤝', check: s => Object.values(s.npcAffinity).some(v => v >= 60) },
+      { id: 'survive_7', name: 'One Week in Veridia', desc: 'Reach Day 7 in the city.', icon: '📅', check: s => s.day >= 7 }
+    ];
+
+    /**
+     * ============================================================================
+     * GAME STATE & PERSISTENCE
+     * ============================================================================
+     */
+    const DEFAULT_STATE = () => ({
+      initialized: false,
+      name: 'Alex',
+      archetype: 'streetwise',
+      legacy: 0,
+      day: 1,
+      hour: 9, // 0 - 23
+      weather: 'Drizzle',
+      location: 'bedroom',
+      activeTab: 'actions',
+      cash: 100,
+      xp: 0,
+      level: 1,
+      rep: 0,
+      energy: 100,
+      maxEnergy: 100,
+      mood: 80,
+      skills: {
+        hustle: 1,
+        charm: 1,
+        street: 1,
+        intellect: 1,
+        luck: 1
+      },
+      inventory: ['burner_phone', 'street_ramen'],
+      equipped: {
+        gear: 'burner_phone',
+        vehicle: null
+      },
+      upgrades: [],
+      businesses: [],
+      npcAffinity: {
+        mina: 10,
+        arthur: 10,
+        jax: 10,
+        evelyn: 5,
+        barnaby: 20
+      },
+      completedQuests: [],
+      achievements: [],
+      dailyShop: [],
+      shopDay: 0,
+      activityLog: [
+        { time: 'Day 1 • 09:00', text: 'Arrived in New Veridia with £100 and a dream.' }
+      ]
+    });
+
+    let gameState = loadState();
+    window.gameState = gameState;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('afterhours_save_v1');
+        if (!raw) return DEFAULT_STATE();
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_STATE(), ...parsed };
+      } catch (e) {
+        return DEFAULT_STATE();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('afterhours_save_v1', JSON.stringify(gameState));
+      } catch (e) {
+        console.warn('Save failed:', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * HELPER CALCULATIONS (Stats, Bonuses, Unlocks, Formatting)
+     * ============================================================================
+     */
+    function getEffectiveStats() {
+      const stats = { ...gameState.skills };
+      // Legacy bonus
+      if (gameState.legacy > 0) {
+        Object.keys(stats).forEach(k => stats[k] += gameState.legacy);
+      }
+      // Equipped gear & vehicle
+      ['gear', 'vehicle'].forEach(slot => {
+        const itemId = gameState.equipped[slot];
+        if (itemId && ITEMS_DB[itemId]?.stat) {
+          Object.entries(ITEMS_DB[itemId].stat).forEach(([k, v]) => {
+            stats[k] = (stats[k] || 0) + v;
+          });
+        }
+      });
+      // Room upgrades
+      if (gameState.upgrades.includes('neon_studio')) {
+        stats.intellect += 2;
+        stats.charm += 1;
+      }
+      // Collectible set bonuses
+      COLLECTIBLE_SETS.forEach(set => {
+        const hasAll = set.items.every(id => gameState.inventory.includes(id));
+        if (hasAll) {
+          Object.entries(set.stat).forEach(([k, v]) => {
+            stats[k] = (stats[k] || 0) + v;
+          });
+        }
+      });
+      return stats;
+    }
+
+    function getRepTitle(rep) {
+      if (rep >= 120) return 'Veridia Icon';
+      if (rep >= 75) return 'Underground Legend';
+      if (rep >= 45) return 'City Heavyweight';
+      if (rep >= 25) return 'Rising Star';
+      if (rep >= 10) return 'Street Regular';
+      return 'Newcomer';
+    }
+
+    function getTimePeriod(hour) {
+      if (hour >= 6 && hour < 12) return 'Morning';
+      if (hour >= 12 && hour < 18) return 'Afternoon';
+      if (hour >= 18 && hour < 22) return 'Evening';
+      return 'After Hours';
+    }
+
+    function formatHour(hour) {
+      return `${String(hour % 24).padStart(2, '0')}:00`;
+    }
+
+    function isLocationUnlocked(loc) {
+      if (loc.unlocked) return true;
+      if (loc.id === 'secret_vault') {
+        return gameState.rep >= 25 || gameState.inventory.includes('keycard_velvet');
+      }
+      if (loc.id === 'observatory') {
+        return gameState.level >= 5 || gameState.inventory.includes('keycard_sky');
+      }
+      return false;
+    }
+
+    function refreshDailyShop(force = false) {
+      if (!force && gameState.shopDay === gameState.day && gameState.dailyShop.length > 0) return;
+      const pool = Object.keys(ITEMS_DB).filter(id => id !== 'burner_phone');
+      const shuffled = pool.sort(() => Math.random() - 0.5);
+      // Always include ramen, espresso, mystery_box + 5 rotating items
+      const core = ['street_ramen', 'double_espresso', 'mystery_box'];
+      const extras = shuffled.filter(id => !core.includes(id)).slice(0, 5);
+      gameState.dailyShop = [...core, ...extras];
+      gameState.shopDay = gameState.day;
+    }
+
+    function addLog(text) {
+      const stamp = `Day ${gameState.day} • ${formatHour(gameState.hour)}`;
+      gameState.activityLog.unshift({ time: stamp, text });
+      if (gameState.activityLog.length > 25) gameState.activityLog.pop();
+    }
+
+    function spawnToast(text, colorClass = 'text-emerald-300') {
+      const layer = document.getElementById('toast-layer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = `floating-toast font-display font-bold text-sm px-3 py-1 rounded-full bg-slate-950/90 border border-slate-700/80 ${colorClass}`;
+      el.style.left = `${45 + (Math.random() * 14 - 7)}%`;
+      el.style.top = `${36 + (Math.random() * 10 - 5)}%`;
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1600);
+    }
+
+    function grantXP(amount) {
+      gameState.xp += amount;
+      let needed = gameState.level * 100;
+      let leveled = false;
+      while (gameState.xp >= needed) {
+        gameState.xp -= needed;
+        gameState.level += 1;
+        gameState.maxEnergy += 5;
+        gameState.energy = Math.min(gameState.maxEnergy, gameState.energy + 25);
+        // Boost a random base skill on level up
+        const skillKeys = Object.keys(gameState.skills);
+        const pick = skillKeys[Math.floor(Math.random() * skillKeys.length)];
+        gameState.skills[pick] += 1;
+        needed = gameState.level * 100;
+        leveled = true;
+      }
+      if (leveled) {
+        sfx.levelUp();
+        spawnToast(`🎉 LEVEL UP! LV ${gameState.level}`, 'text-cyan-300');
+        addLog(`Reached Level ${gameState.level}! Max Energy & skills increased.`);
+      }
+    }
+
+    function checkAchievements() {
+      let newlyUnlocked = false;
+      ACHIEVEMENTS.forEach(ach => {
+        if (!gameState.achievements.includes(ach.id) && ach.check(gameState)) {
+          gameState.achievements.push(ach.id);
+          newlyUnlocked = true;
+          sfx.itemFound(true);
+          spawnToast(`🏆 ${ach.name}`, 'text-amber-300');
+          addLog(`Achievement Unlocked: ${ach.name}`);
+        }
+      });
+      return newlyUnlocked;
+    }
+
+    function advanceTime(hours) {
+      if (hours <= 0) return;
+      const oldHour = gameState.hour;
+      gameState.hour += hours;
+      while (gameState.hour >= 24) {
+        gameState.hour -= 24;
+        onNewDay();
+      }
+      // Occasional weather shift
+      if (Math.random() < 0.28) {
+        const weathers = ['Clear', 'Drizzle', 'Neon Fog', 'Downpour'];
+        gameState.weather = weathers[Math.floor(Math.random() * weathers.length)];
+        sfx.setWeatherAmbience(gameState.weather);
+      }
+    }
+
+    function onNewDay() {
+      gameState.day += 1;
+      refreshDailyShop(true);
+
+      // Daily passive business + upgrade payouts
+      let dailyGain = 0;
+      gameState.businesses.forEach(bId => {
+        const biz = BUSINESSES.find(b => b.id === bId);
+        if (biz) dailyGain += biz.dailyIncome;
+      });
+      if (gameState.upgrades.includes('neon_studio')) dailyGain += 35;
+      if (gameState.upgrades.includes('vault_safe')) {
+        dailyGain += Math.floor(gameState.cash * 0.04);
+      }
+      if (gameState.upgrades.includes('sky_loft')) {
+        gameState.rep += 3;
+      }
+
+      if (dailyGain > 0) {
+        gameState.cash += dailyGain;
+        spawnToast(`+£${dailyGain} Daily Income`, 'text-emerald-300');
+        addLog(`Day ${gameState.day}: Collected £${dailyGain} in passive business & room returns.`);
+      } else {
+        addLog(`Day ${gameState.day} dawns over New Veridia.`);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * PROCEDURAL SVG PORTRAITS & PIXEL-ART SKYLINE CANVAS
+     * ============================================================================
+     */
+    function renderNpcSvg(npc, size = 48) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="crispEdges" class="rounded-xl bg-slate-900 border border-slate-700/80">
+          <rect width="32" height="32" fill="#13192b"/>
+          <rect x="4" y="4" width="24" height="24" fill="${npc.color}" opacity="0.16"/>
+          <!-- Hair Back -->
+          <rect x="9" y="6" width="14" height="12" fill="${npc.hair}"/>
+          <!-- Shoulders / Jacket -->
+          <rect x="6" y="21" width="20" height="11" fill="${npc.accent}"/>
+          <rect x="12" y="21" width="8" height="11" fill="#0f172a"/>
+          <!-- Face -->
+          <rect x="10" y="9" width="12" height="11" fill="#f1c29b"/>
+          <!-- Eyes -->
+          <rect x="12" y="13" width="2" height="2" fill="#0f172a"/>
+          <rect x="18" y="13" width="2" height="2" fill="#0f172a"/>
+          <!-- Neon Visor / Detail -->
+          <rect x="11" y="12" width="10" height="1" fill="${npc.color}" opacity="0.7"/>
+          <!-- Hair Fringe -->
+          <rect x="9" y="6" width="14" height="4" fill="${npc.hair}"/>
+        </svg>
+      `;
+    }
+
+    function renderPlayerSvg() {
+      const arch = ARCHETYPES.find(a => a.id === gameState.archetype) || ARCHETYPES[0];
+      const palette = {
+        streetwise: ['#22d3ee', '#1e293b'],
+        charismatic: ['#f43f5e', '#31102f'],
+        techsavvy: ['#10b981', '#062c22'],
+        hustler: ['#fbbf24', '#332206']
+      }[arch.id];
+      return `
+        <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect width="16" height="16" fill="${palette[1]}"/>
+          <rect x="3" y="11" width="10" height="5" fill="${palette[0]}"/>
+          <rect x="5" y="4" width="6" height="6" fill="#f3c69f"/>
+          <rect x="5" y="3" width="6" height="2" fill="#1e1b4b"/>
+          <rect x="6" y="6" width="1" height="1" fill="#0f172a"/>
+          <rect x="9" y="6" width="1" height="1" fill="#0f172a"/>
+        </svg>
+      `;
+    }
+
+    // Animated Pixel Skyline Canvas
+    class SkylineRenderer {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.buildings = [];
+        this.raindrops = [];
+        this.tick = 0;
+
+        for (let i = 0; i < 26; i++) {
+          this.buildings.push({
+            x: i * 18,
+            w: 14 + (i % 3) * 4,
+            h: 24 + ((i * 19) % 46),
+            hue: i % 3 === 0 ? '#22d3ee' : i % 3 === 1 ? '#f43f5e' : '#fbbf24',
+            seed: i * 7
+          });
+        }
+        for (let i = 0; i < 45; i++) {
+          this.raindrops.push({
+            x: Math.random() * 440,
+            y: Math.random() * 100,
+            speed: 2.2 + Math.random() * 2.5
+          });
+        }
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        if (!this.canvas) return;
+        const rect = this.canvas.getBoundingClientRect();
+        this.canvas.width = Math.max(300, Math.floor(rect.width));
+        this.canvas.height = Math.max(80, Math.floor(rect.height));
+      }
+
+      draw() {
+        this.tick++;
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        const hour = gameState.hour;
+
+        // Sky gradient based on hour
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        if (hour >= 6 && hour < 12) {
+          grad.addColorStop(0, '#1e3a5f');
+          grad.addColorStop(1, '#3b5978');
+        } else if (hour >= 12 && hour < 18) {
+          grad.addColorStop(0, '#1d4ed8');
+          grad.addColorStop(1, '#38bdf8');
+        } else if (hour >= 18 && hour < 22) {
+          grad.addColorStop(0, '#311042');
+          grad.addColorStop(1, '#be185d');
+        } else {
+          grad.addColorStop(0, '#060814');
+          grad.addColorStop(1, '#131b36');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stars / Moon at night
+        if (hour >= 19 || hour < 6) {
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          for (let s = 0; s < 18; s++) {
+            const sx = (s * 47) % w;
+            const sy = (s * 19) % (h * 0.45);
+            if ((this.tick + s * 11) % 50 > 6) {
+              ctx.fillRect(sx, sy, 1.5, 1.5);
+            }
+          }
+          // Glowing Moon
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(w - 52, 20, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Skyline buildings
+        this.buildings.forEach((b, idx) => {
+          const bx = (b.x * (w / 440));
+          const by = h - b.h;
+          ctx.fillStyle = idx % 2 === 0 ? '#0b1021' : '#10172e';
+          ctx.fillRect(bx, by, b.w, b.h);
+
+          // Neon roof strip
+          ctx.fillStyle = b.hue;
+          ctx.fillRect(bx + 1, by, b.w - 2, 1.5);
+
+          // Lit windows
+          for (let wy = by + 5; wy < h - 8; wy += 6) {
+            for (let wx = bx + 3; wx < bx + b.w - 4; wx += 5) {
+              const lit = ((b.seed + wy + wx) % 5) !== 0;
+              if (lit) {
+                ctx.fillStyle = ((b.seed + wy) % 3 === 0) ? 'rgba(34,211,238,0.45)' : 'rgba(253,224,71,0.5)';
+                ctx.fillRect(wx, wy, 2, 3);
+              }
+            }
+          }
+        });
+
+        // Passing hover-car light streak
+        const carX = ((this.tick * 2.4) % (w + 120)) - 60;
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(carX, h - 18, 8, 2);
+        ctx.fillStyle = 'rgba(244,63,94,0.25)';
+        ctx.fillRect(carX - 14, h - 18, 14, 2);
+
+        // Weather Overlay
+        if (gameState.weather === 'Drizzle' || gameState.weather === 'Downpour') {
+          const count = gameState.weather === 'Downpour' ? 45 : 20;
+          ctx.strokeStyle = 'rgba(148, 210, 255, 0.45)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i < count; i++) {
+            const drop = this.raindrops[i];
+            drop.y += drop.speed * (gameState.weather === 'Downpour' ? 1.5 : 1);
+            drop.x -= 0.6;
+            if (drop.y > h) {
+              drop.y = 0;
+              drop.x = Math.random() * w;
+            }
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x - 2, drop.y + 6);
+            ctx.stroke();
+          }
+        } else if (gameState.weather === 'Neon Fog') {
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.14)';
+          ctx.fillRect(0, h - 34, w, 34);
+        }
+
+        requestAnimationFrame(() => this.draw());
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CORE GAME ACTIONS, EVENTS & MINI-GAMES
+     * ============================================================================
+     */
+    function performAction(actionId) {
+      sfx.init();
+      const loc = LOCATIONS.find(l => l.id === gameState.location);
+      const act = loc?.actions.find(a => a.id === actionId);
+      if (!act) return;
+
+      // Special modal actions
+      if (act.type === 'shop') {
+        sfx.click();
+        openShopModal();
+        return;
+      }
+      if (act.type === 'business') {
+        sfx.click();
+        openBusinessModal();
+        return;
+      }
+      if (act.type === 'minigame_dice') {
+        if (gameState.energy < 8) {
+          sfx.fail();
+          spawnToast('Too exhausted! Rest first.', 'text-rose-400');
+          return;
+        }
+        sfx.click();
+        openDiceMiniGame();
+        return;
+      }
+
+      // Check energy requirement
+      if (act.energy < 0 && gameState.energy < Math.abs(act.energy)) {
+        sfx.fail();
+        spawnToast('Not enough Energy! Grab a drink or sleep.', 'text-rose-400');
+        return;
+      }
+
+      // Check cash cost if negative fixed
+      if (act.cash && act.cash[0] < 0 && act.cash[1] < 0 && gameState.cash < Math.abs(act.cash[0])) {
+        sfx.fail();
+        spawnToast(`Need £${Math.abs(act.cash[0])} cash!`, 'text-rose-400');
+        return;
+      }
+
+      const stats = getEffectiveStats();
+      const skillBonus = act.skill ? (stats[act.skill] || 1) : 1;
+      const moodFactor = gameState.mood >= 60 ? 1.12 : gameState.mood <= 25 ? 0.85 : 1.0;
+
+      // Apply Time & Energy
+      advanceTime(act.time || 1);
+
+      if (act.type === 'sleep') {
+        let energyRestore = gameState.maxEnergy;
+        let moodGain = act.mood || 15;
+        if (gameState.upgrades.includes('sky_loft')) moodGain += 20;
+        gameState.energy = energyRestore;
+        gameState.mood = Math.min(100, gameState.mood + moodGain);
+        if (gameState.upgrades.includes('espresso_bar')) {
+          spawnToast('☕ Espresso Bar Perk: Fully Charged!', 'text-amber-300');
+        } else {
+          spawnToast('☀️ Slept soundly! Energy 100%', 'text-cyan-300');
+        }
+        sfx.itemFound(false);
+        addLog('Slept until morning and woke up refreshed.');
+      } else {
+        gameState.energy = Math.max(0, Math.min(gameState.maxEnergy, gameState.energy + (act.energy || 0)));
+      }
+
+      if (act.mood && act.type !== 'sleep') {
+        gameState.mood = Math.max(0, Math.min(100, gameState.mood + act.mood));
+      }
+
+      // Cash Payout
+      if (act.cash) {
+        const [minC, maxC] = act.cash;
+        let earned = Math.floor(minC + Math.random() * (maxC - minC + 1));
+        if (earned > 0) {
+          earned = Math.round(earned * (1 + skillBonus * 0.08) * moodFactor);
+          if (COLLECTIBLE_SETS[1].items.every(id => gameState.inventory.includes(id))) {
+            earned = Math.round(earned * 1.15);
+          }
+          gameState.cash += earned;
+          sfx.coin();
+          spawnToast(`+£${earned}`, 'text-emerald-300');
+          addLog(`${act.name}: Earned £${earned}.`);
+        } else if (earned < 0) {
+          gameState.cash = Math.max(0, gameState.cash + earned);
+          sfx.click();
+          spawnToast(`-£${Math.abs(earned)}`, 'text-rose-300');
+        }
+      } else if (act.type !== 'sleep') {
+        sfx.click();
+      }
+
+      // Reputation
+      if (act.rep) {
+        gameState.rep += act.rep;
+        spawnToast(`+${act.rep} Rep`, 'text-purple-300');
+      }
+
+      // XP & Occasional Skill Point
+      if (act.xp) {
+        grantXP(Math.round(act.xp * moodFactor));
+      }
+      if (act.skill && Math.random() < 0.22) {
+        gameState.skills[act.skill] += 1;
+        spawnToast(`+1 ${act.skill.toUpperCase()}!`, 'text-cyan-300');
+        addLog(`Improved ${act.skill} skill through practice.`);
+      }
+
+      // Item Discovery Chance
+      if (act.itemChance && Math.random() < act.itemChance + stats.luck * 0.025) {
+        const findable = ['relic_cassette', 'relic_neon_cat', 'lucky_coin', 'street_ramen', 'relic_vinyl', 'relic_prism', 'keycard_sky'];
+        const foundId = findable[Math.floor(Math.random() * findable.length)];
+        const item = ITEMS_DB[foundId];
+        if (item) {
+          gameState.inventory.push(foundId);
+          sfx.itemFound(item.rarity === 'rare' || item.rarity === 'legendary');
+          spawnToast(`Found ${item.icon} ${item.name}!`, 'text-amber-300');
+          addLog(`Discovered ${item.name} while ${act.name.toLowerCase()}!`);
+        }
+      }
+
+      // Random Event Trigger
+      if (act.eventChance && Math.random() < act.eventChance + stats.luck * 0.015) {
+        triggerRandomEvent();
+      }
+
+      checkAchievements();
+      saveState();
+      renderAll();
+    }
+
+    function triggerRandomEvent() {
+      const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+      const stats = getEffectiveStats();
+      sfx.eventPopup();
+
+      const modal = document.getElementById('event-modal');
+      document.getElementById('event-rarity-pill').textContent = `${ev.rarity} Event`;
+      document.getElementById('event-title').textContent = ev.title;
+      document.getElementById('event-desc').textContent = ev.desc;
+      document.getElementById('event-svg-holder').innerHTML = `<div class="text-6xl drop-shadow-lg">${ev.icon}</div>`;
+
+      const choicesEl = document.getElementById('event-choices');
+      choicesEl.innerHTML = '';
+
+      ev.choices.forEach((choice, idx) => {
+        const skillVal = stats[choice.skill] || 1;
+        const chance = Math.min(0.98, Math.max(0.15, choice.baseChance + (skillVal - 1) * 0.06 + (stats.luck - 1) * 0.02));
+        const pct = Math.round(chance * 100);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-game w-full text-left p-3 rounded-2xl bg-[#1b2238] hover:bg-[#242d4a] border border-slate-700/80 transition flex items-center justify-between gap-2';
+        btn.innerHTML = `
+          <span class="text-xs font-semibold text-white leading-snug">${choice.label}</span>
+          <span class="shrink-0 px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono-num text-[10px] font-bold border border-cyan-500/30">
+            ${choice.skill.toUpperCase()} ${pct}%
+          </span>
+        `;
+        btn.onclick = () => resolveEventChoice(ev, choice, chance);
+        choicesEl.appendChild(btn);
+      });
+
+      modal.classList.remove('hidden');
+    }
+
+    function resolveEventChoice(ev, choice, chance) {
+      const success = Math.random() <= chance;
+      const outcome = success ? choice.success : choice.fail;
+
+      if (outcome.cash) {
+        gameState.cash = Math.max(0, gameState.cash + outcome.cash);
+        if (outcome.cash > 0) {
+          sfx.coin();
+          spawnToast(`+£${outcome.cash}`, 'text-emerald-300');
+        } else {
+          sfx.fail();
+          spawnToast(`-£${Math.abs(outcome.cash)}`, 'text-rose-300');
+        }
+      } else {
+        success ? sfx.itemFound(false) : sfx.fail();
+      }
+
+      if (outcome.rep) gameState.rep = Math.max(0, gameState.rep + outcome.rep);
+      if (outcome.mood) gameState.mood = Math.max(0, Math.min(100, gameState.mood + outcome.mood));
+      if (outcome.energy) gameState.energy = Math.max(0, Math.min(gameState.maxEnergy, gameState.energy + outcome.energy));
+      if (outcome.xp) grantXP(outcome.xp);
+      if (outcome.item) {
+        gameState.inventory.push(outcome.item);
+        sfx.itemFound(true);
+      }
+
+      addLog(`${ev.title}: ${outcome.text}`);
+      checkAchievements();
+      saveState();
+      renderAll();
+
+      // Show outcome summary inside event modal before closing
+      document.getElementById('event-title').textContent = success ? '✨ Outcome: Success!' : '⚠️ Outcome: Setback';
+      document.getElementById('event-desc').textContent = outcome.text;
+      document.getElementById('event-choices').innerHTML = `
+        <button type="button" onclick="document.getElementById('event-modal').classList.add('hidden')"
+          class="btn-game w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-display font-bold text-sm">
+          CONTINUE
+        </button>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * INTERACTIVE MODALS (Shop, Businesses, Dice Mini-Game, NPCs, Legacy)
+     * ============================================================================
+     */
+    function openCustomModal(html) {
+      const box = document.getElementById('custom-modal-box');
+      box.innerHTML = html;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeCustomModal() {
+      sfx.click();
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function openShopModal() {
+      refreshDailyShop();
+      const itemsHtml = gameState.dailyShop.map(id => {
+        const item = ITEMS_DB[id];
+        if (!item) return '';
+        const owned = gameState.inventory.includes(id) && item.type !== 'consumable' && item.type !== 'mystery';
+        const canAfford = gameState.cash >= item.price;
+        return `
+          <div class="p-3 rounded-2xl bg-[#1a2136] border rarity-${item.rarity} flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                <div class="text-[10px] text-slate-400 leading-tight mt-0.5">${item.desc}</div>
+              </div>
+            </div>
+            <button type="button" ${owned || !canAfford ? 'disabled' : ''} onclick="buyShopItem('${id}')"
+              class="btn-game shrink-0 px-3 py-2 rounded-xl font-mono-num text-xs font-bold ${owned ? 'bg-slate-800 text-slate-400' : canAfford ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+              ${owned ? 'OWNED' : `£${item.price}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white">Prism Arcade Boutique</h3>
+            <p class="text-[11px] text-slate-400">Daily rotating stock • Cash: <span class="text-emerald-400 font-mono-num font-bold">£${gameState.cash}</span></p>
+          </div>
+          <button type="button" onclick="closeCustomModal()" class="btn-game w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+        </div>
+        <div class="space-y-2">${itemsHtml}</div>
+      `);
+    }
+
+    function buyShopItem(id) {
+      const item = ITEMS_DB[id];
+      if (!item || gameState.cash < item.price) return;
+      gameState.cash -= item.price;
+
+      if (item.type === 'mystery') {
+        sfx.itemFound(true);
+        const mysteryPool = ['relic_vinyl', 'relic_prism', 'relic_synth', 'keycard_velvet', 'keycard_obsidian', 'tailored_coat', 'holo_watch'];
+        const roll = Math.random();
+        if (roll < 0.35) {
+          const prizeCash = 140 + Math.floor(Math.random() * 180);
+          gameState.cash += prizeCash;
+          spawnToast(`📦 Unboxed £${prizeCash}!`, 'text-emerald-300');
+          addLog(`Opened Mystery Box and found £${prizeCash} cash!`);
+        } else {
+          const prizeId = mysteryPool[Math.floor(Math.random() * mysteryPool.length)];
+          gameState.inventory.push(prizeId);
+          spawnToast(`📦 Unboxed ${ITEMS_DB[prizeId].name}!`, 'text-amber-300');
+          addLog(`Opened Mystery Box and discovered ${ITEMS_DB[prizeId].name}!`);
+        }
+      } else {
+        gameState.inventory.push(id);
+        sfx.coin();
+        spawnToast(`Bought ${item.name}`, 'text-cyan-300');
+        addLog(`Purchased ${item.name} for £${item.price}.`);
+      }
+
+      checkAchievements();
+      saveState();
+      renderAll();
+      openShopModal();
+    }
+
+    function openBusinessModal() {
+      const bizHtml = BUSINESSES.map(b => {
+        const owned = gameState.businesses.includes(b.id);
+        const canBuy = !owned && gameState.cash >= b.cost && gameState.rep >= b.reqRep;
+        return `
+          <div class="p-3 rounded-2xl bg-[#1a2136] border ${owned ? 'border-emerald-500/50' : 'border-slate-700/80'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${b.icon}</span>
+                <div>
+                  <div class="text-xs font-bold text-white">${b.name}</div>
+                  <div class="text-[10px] text-emerald-400 font-mono-num font-bold">+£${b.dailyIncome} / day • Req Rep ${b.reqRep}</div>
+                </div>
+              </div>
+              <button type="button" ${!canBuy ? 'disabled' : ''} onclick="buyBusiness('${b.id}')"
+                class="btn-game px-3 py-1.5 rounded-xl font-mono-num text-xs font-bold ${owned ? 'bg-emerald-500/20 text-emerald-300' : canBuy ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                ${owned ? 'ACTIVE' : `£${b.cost}`}
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">${b.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white">Veridia Venture Exchange</h3>
+            <p class="text-[11px] text-slate-400">Businesses pay automatically each morning.</p>
+          </div>
+          <button type="button" onclick="closeCustomModal()" class="btn-game w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+        </div>
+        <div class="space-y-2.5">${bizHtml}</div>
+      `);
+    }
+
+    function buyBusiness(id) {
+      const biz = BUSINESSES.find(b => b.id === id);
+      if (!biz || gameState.businesses.includes(id) || gameState.cash < biz.cost || gameState.rep < biz.reqRep) return;
+      gameState.cash -= biz.cost;
+      gameState.businesses.push(id);
+      sfx.levelUp();
+      spawnToast(`Acquired ${biz.name}!`, 'text-emerald-300');
+      addLog(`Invested £${biz.cost} in ${biz.name} (+£${biz.dailyIncome}/day).`);
+      checkAchievements();
+      saveState();
+      renderAll();
+      openBusinessModal();
+    }
+
+    // High-Low Neon Dice Mini-Game
+    let diceState = { bet: 25, currentRoll: 7, pot: 0, streak: 0 };
+
+    function openDiceMiniGame() {
+      diceState = {
+        bet: Math.min(25, Math.max(10, gameState.cash)),
+        currentRoll: Math.floor(Math.random() * 10) + 2, // 2..11
+        pot: 0,
+        streak: 0
+      };
+      renderDiceModal();
+    }
+
+    function renderDiceModal() {
+      const canPlay = gameState.cash >= 10 || diceState.pot > 0;
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white">🎲 Neon High-Low</h3>
+            <p class="text-[11px] text-slate-400">Predict if the next 2d6 roll is Higher or Lower!</p>
+          </div>
+          <button type="button" onclick="closeCustomModal()" class="btn-game w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+        </div>
+
+        <div class="bg-[#0e1322] border border-cyan-500/30 rounded-2xl p-4 text-center my-3">
+          <div class="text-[10px] uppercase tracking-widest text-slate-400">Current Roll (2–12)</div>
+          <div class="font-display font-bold text-5xl text-cyan-300 my-2">${diceState.currentRoll}</div>
+          <div class="text-xs text-slate-300">
+            Streak: <span class="font-bold text-amber-300">${diceState.streak}x</span> •
+            Current Pot: <span class="font-mono-num font-bold text-emerald-400">£${diceState.pot}</span>
+          </div>
+        </div>
+
+        ${diceState.pot === 0 ? `
+          <div class="flex items-center justify-between bg-[#1a2136] p-2.5 rounded-xl mb-3 text-xs">
+            <span class="text-slate-300 font-semibold">Wager Amount:</span>
+            <div class="flex gap-1.5">
+              ${[10, 25, 50, 100].map(amt => `
+                <button type="button" ${gameState.cash < amt ? 'disabled' : ''} onclick="diceState.bet=${amt}; sfx.click(); renderDiceModal();"
+                  class="btn-game px-2.5 py-1 rounded-lg font-mono-num font-bold ${diceState.bet === amt ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                  £${amt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" ${!canPlay ? 'disabled' : ''} onclick="playDiceRound('lower')"
+            class="btn-game py-3 rounded-2xl bg-rose-500/20 border border-rose-500/50 text-rose-200 font-display font-bold text-sm">
+            ↓ LOWER
+          </button>
+          <button type="button" ${!canPlay ? 'disabled' : ''} onclick="playDiceRound('higher')"
+            class="btn-game py-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 font-display font-bold text-sm">
+            ↑ HIGHER
+          </button>
+        </div>
+
+        ${diceState.pot > 0 ? `
+          <button type="button" onclick="cashOutDice()"
+            class="btn-game w-full mt-2.5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-display font-bold text-sm">
+            CASH OUT £${diceState.pot}
+          </button>
+        ` : ''}
+      `);
+    }
+
+    function playDiceRound(guess) {
+      if (diceState.pot === 0) {
+        if (gameState.cash < diceState.bet || gameState.energy < 8) {
+          sfx.fail();
+          return;
+        }
+        gameState.cash -= diceState.bet;
+        gameState.energy -= 8;
+        advanceTime(1);
+        diceState.pot = diceState.bet;
+      }
+
+      const stats = getEffectiveStats();
+      let nextRoll = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+      // Luck subtly nudges close ties in player's favor
+      if (nextRoll === diceState.currentRoll && Math.random() < 0.35 + stats.luck * 0.04) {
+        nextRoll = guess === 'higher' ? Math.min(12, nextRoll + 1) : Math.max(2, nextRoll - 1);
+      }
+
+      const won = (guess === 'higher' && nextRoll > diceState.currentRoll) ||
+                  (guess === 'lower' && nextRoll < diceState.currentRoll);
+
+      diceState.currentRoll = nextRoll;
+      if (won) {
+        sfx.coin();
+        diceState.streak += 1;
+        diceState.pot = Math.round(diceState.pot * 1.65);
+        grantXP(14);
+        renderDiceModal();
+      } else {
+        sfx.fail();
+        spawnToast(`Rolled ${nextRoll} — Bust!`, 'text-rose-400');
+        addLog(`Lost £${diceState.bet} at the Neon Dice table.`);
+        diceState.pot = 0;
+        diceState.streak = 0;
+        saveState();
+        renderAll();
+        renderDiceModal();
+      }
+    }
+
+    function cashOutDice() {
+      const winnings = diceState.pot;
+      gameState.cash += winnings;
+      sfx.coin();
+      spawnToast(`Cashed out +£${winnings}!`, 'text-emerald-300');
+      addLog(`Won £${winnings} playing Neon High-Low Dice!`);
+      diceState.pot = 0;
+      checkAchievements();
+      saveState();
+      renderAll();
+      closeCustomModal();
+    }
+
+    // NPC Interaction Modal
+    function openNpcModal(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc) return;
+      sfx.click();
+
+      const affinity = gameState.npcAffinity[npc.id] || 0;
+      const quote = npc.quotes[Math.floor(Math.random() * npc.quotes.length)];
+      const questDone = gameState.completedQuests.includes(npc.id);
+      const stats = getEffectiveStats();
+      const canCompleteQuest = !questDone && (stats[npc.quest.reqSkill] >= npc.quest.reqVal || gameState.inventory.includes(npc.giftPref));
+      const hasGift = gameState.inventory.includes(npc.giftPref);
+      const giftItem = ITEMS_DB[npc.giftPref];
+
+      openCustomModal(`
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            ${renderNpcSvg(npc, 54)}
+            <div>
+              <h3 class="font-display font-bold text-base text-white">${npc.name}</h3>
+              <div class="text-[11px] text-cyan-300 font-medium">${npc.role}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Affinity: <span class="text-pink-300 font-bold">${affinity}/100</span></div>
+            </div>
+          </div>
+          <button type="button" onclick="closeCustomModal()" class="btn-game w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+        </div>
+
+        <div class="bg-[#0e1322] border border-slate-800 rounded-2xl p-3 text-xs text-slate-200 italic leading-relaxed mb-3">
+          "${quote}"
+        </div>
+
+        <!-- Personal Quest -->
+        <div class="p-3 rounded-2xl bg-[#1a2136] border ${questDone ? 'border-emerald-500/40' : 'border-amber-500/40'} mb-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Character Favor</span>
+            <span class="text-[10px] font-mono-num text-emerald-300">+£${npc.quest.rewardCash} • +${npc.quest.rewardRep} Rep</span>
+          </div>
+          <div class="text-xs font-bold text-white mt-0.5">${npc.quest.title}</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">${npc.quest.desc}</p>
+          <button type="button" ${questDone || !canCompleteQuest ? 'disabled' : ''} onclick="completeNpcQuest('${npc.id}')"
+            class="btn-game w-full mt-2 py-2 rounded-xl text-xs font-bold ${questDone ? 'bg-emerald-500/20 text-emerald-300' : canCompleteQuest ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+            ${questDone ? '✓ Favor Completed' : canCompleteQuest ? 'Complete Favor' : 'Requirements Not Met'}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="hangOutNpc('${npc.id}')"
+            class="btn-game py-2.5 px-3 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-xs font-bold">
+            💬 Chat (1h, -5⚡)
+          </button>
+          <button type="button" ${!hasGift ? 'disabled' : ''} onclick="giftNpc('${npc.id}')"
+            class="btn-game py-2.5 px-3 rounded-xl bg-pink-500/15 border border-pink-500/40 text-pink-200 text-xs font-bold truncate">
+            🎁 Give ${giftItem ? giftItem.icon : 'Gift'}
+          </button>
+        </div>
+      `);
+    }
+
+    function hangOutNpc(npcId) {
+      if (gameState.energy < 5) {
+        sfx.fail();
+        spawnToast('Too tired to socialize!', 'text-rose-400');
+        return;
+      }
+      sfx.click();
+      gameState.energy -= 5;
+      advanceTime(1);
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 6);
+      gameState.mood = Math.min(100, gameState.mood + 8);
+      grantXP(18);
+      spawnToast('+6 Affinity • +8 Mood', 'text-pink-300');
+      checkAchievements();
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    function giftNpc(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      const idx = gameState.inventory.indexOf(npc.giftPref);
+      if (idx === -1) return;
+      gameState.inventory.splice(idx, 1);
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 22);
+      gameState.rep += 4;
+      sfx.itemFound(true);
+      spawnToast(`${npc.name} loved the gift! +22 Affinity`, 'text-pink-300');
+      addLog(`Gifted ${ITEMS_DB[npc.giftPref].name} to ${npc.name}.`);
+      checkAchievements();
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    function completeNpcQuest(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc || gameState.completedQuests.includes(npcId)) return;
+      gameState.completedQuests.push(npcId);
+      gameState.cash += npc.quest.rewardCash;
+      gameState.rep += npc.quest.rewardRep;
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 25);
+      sfx.levelUp();
+      spawnToast(`Favor Complete! +£${npc.quest.rewardCash}`, 'text-emerald-300');
+      addLog(`Completed ${npc.name}'s favor "${npc.quest.title}" (+£${npc.quest.rewardCash}).`);
+      checkAchievements();
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    /**
+     * ============================================================================
+     * INVENTORY & UPGRADE INTERACTIONS
+     * ============================================================================
+     */
+    function useOrEquipItem(index) {
+      const itemId = gameState.inventory[index];
+      const item = ITEMS_DB[itemId];
+      if (!item) return;
+
+      if (item.type === 'consumable') {
+        sfx.itemFound(false);
+        gameState.inventory.splice(index, 1);
+        gameState.energy = Math.min(gameState.maxEnergy, gameState.energy + (item.energy || 0));
+        gameState.mood = Math.min(100, gameState.mood + (item.mood || 0));
+        spawnToast(`Used ${item.name}!`, 'text-emerald-300');
+      } else if (item.type === 'gear' || item.type === 'vehicle') {
+        sfx.click();
+        const slot = item.type;
+        gameState.equipped[slot] = gameState.equipped[slot] === itemId ? null : itemId;
+        spawnToast(gameState.equipped[slot] ? `Equipped ${item.name}` : `Unequipped ${item.name}`, 'text-cyan-300');
+      } else if (item.type === 'mystery') {
+        gameState.inventory.splice(index, 1);
+        buyShopItem('mystery_box'); // Reuse unboxing reward logic without charging
+        gameState.cash += item.price;
+      }
+      checkAchievements();
+      saveState();
+      renderAll();
+    }
+
+    function sellItem(index) {
+      const itemId = gameState.inventory[index];
+      const item = ITEMS_DB[itemId];
+      if (!item || itemId === 'burner_phone') return;
+      const sellPrice = Math.max(5, Math.floor(item.price * 0.55));
+      gameState.inventory.splice(index, 1);
+      if (gameState.equipped.gear === itemId) gameState.equipped.gear = null;
+      if (gameState.equipped.vehicle === itemId) gameState.equipped.vehicle = null;
+      gameState.cash += sellPrice;
+      sfx.coin();
+      spawnToast(`Sold for +£${sellPrice}`, 'text-emerald-300');
+      saveState();
+      renderAll();
+    }
+
+    function buyRoomUpgrade(id) {
+      const upg = ROOM_UPGRADES.find(u => u.id === id);
+      if (!upg || gameState.upgrades.includes(id) || gameState.cash < upg.cost) return;
+      gameState.cash -= upg.cost;
+      gameState.upgrades.push(id);
+      if (id === 'espresso_bar') gameState.maxEnergy += 15;
+      if (id === 'sky_loft') gameState.maxEnergy += 25;
+      sfx.levelUp();
+      spawnToast(`Installed ${upg.name}!`, 'text-cyan-300');
+      addLog(`Upgraded Rented Bedroom with ${upg.name}.`);
+      checkAchievements();
+      saveState();
+      renderAll();
+    }
+
+    function triggerPrestige() {
+      if (gameState.cash < 5000 || gameState.level < 8) return;
+      const nextLegacy = gameState.legacy + 1;
+      const preservedAchievements = [...gameState.achievements];
+      const name = gameState.name;
+      gameState = DEFAULT_STATE();
+      gameState.name = name;
+      gameState.legacy = nextLegacy;
+      gameState.achievements = preservedAchievements;
+      window.gameState = gameState;
+      saveState();
+      showCreationScreen();
+    }
+
+    /**
+     * ============================================================================
+     * TAB VIEWS RENDERING
+     * ============================================================================
+     */
+    function renderAll() {
+      const stats = getEffectiveStats();
+      // Top HUD
+      document.getElementById('hud-avatar').innerHTML = renderPlayerSvg();
+      document.getElementById('hud-name').textContent = gameState.name;
+      document.getElementById('hud-level').textContent = `LV ${gameState.level}${gameState.legacy > 0 ? ` ★${gameState.legacy}` : ''}`;
+      const xpPct = Math.min(100, Math.round((gameState.xp / (gameState.level * 100)) * 100));
+      document.getElementById('hud-xp-bar').style.width = `${xpPct}%`;
+
+      document.getElementById('hud-cash').textContent = `£${gameState.cash.toLocaleString()}`;
+      document.getElementById('hud-energy-text').textContent = `${gameState.energy}/${gameState.maxEnergy}`;
+      document.getElementById('hud-energy-bar').style.width = `${Math.round((gameState.energy / gameState.maxEnergy) * 100)}%`;
+
+      document.getElementById('hud-mood-text').textContent = `${gameState.mood}%`;
+      document.getElementById('hud-mood-bar').style.width = `${gameState.mood}%`;
+
+      document.getElementById('hud-rep-text').textContent = gameState.rep;
+      document.getElementById('hud-title-text').textContent = getRepTitle(gameState.rep);
+
+      // Banner Info
+      const loc = LOCATIONS.find(l => l.id === gameState.location) || LOCATIONS[0];
+      document.getElementById('banner-loc-icon').textContent = loc.icon;
+      document.getElementById('banner-loc-name').textContent = loc.name;
+      document.getElementById('banner-loc-sub').textContent = loc.desc;
+      document.getElementById('banner-day-time').textContent = `DAY ${gameState.day} • ${formatHour(gameState.hour)} (${getTimePeriod(gameState.hour)})`;
+      const weatherIcon = { Clear: '🌙', Drizzle: '🌦️', 'Neon Fog': '🌫️', Downpour: '⛈️' }[gameState.weather] || '🌦️';
+      document.getElementById('banner-weather').textContent = `${weatherIcon} ${gameState.weather}`;
+
+      // Update Nav Buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === gameState.activeTab;
+        btn.className = `nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl ${
+          isCurrent ? 'text-cyan-400 bg-cyan-500/12 font-bold' : 'text-slate-400 hover:text-slate-200 font-semibold'
+        }`;
+      });
+
+      const viewport = document.getElementById('main-viewport');
+      if (gameState.activeTab === 'actions') renderActionsTab(viewport, loc, stats);
+      else if (gameState.activeTab === 'city') renderCityTab(viewport);
+      else if (gameState.activeTab === 'bag') renderBagTab(viewport, stats);
+      else if (gameState.activeTab === 'contacts') renderContactsTab(viewport);
+      else if (gameState.activeTab === 'life') renderProfileTab(viewport, stats);
+    }
+
+    function renderActionsTab(container, loc, stats) {
+      const actionsHtml = loc.actions.map(act => {
+        const badges = [];
+        if (act.time) badges.push(`<span class="text-cyan-300">🕒 ${act.time}h</span>`);
+        if (act.energy) badges.push(`<span class="${act.energy > 0 ? 'text-emerald-300' : 'text-amber-300'}">⚡ ${act.energy > 0 ? '+' : ''}${act.energy}</span>`);
+        if (act.cash) {
+          const txt = act.cash[0] === act.cash[1] ? `£${act.cash[0]}` : `£${act.cash[0]}–${act.cash[1]}`;
+          badges.push(`<span class="text-emerald-400">💷 ${txt}</span>`);
+        }
+        if (act.skill) badges.push(`<span class="text-purple-300 uppercase">★ ${act.skill}</span>`);
+
+        return `
+          <button type="button" onclick="performAction('${act.id}')"
+            class="btn-game w-full text-left p-3.5 rounded-2xl bg-[#151b2e] hover:bg-[#1b233b] border border-slate-800/90 hover:border-cyan-500/40 shadow-md transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-bold text-sm text-white">${act.name}</span>
+              <span class="text-cyan-400 text-xs font-bold">GO →</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-snug">${act.desc}</p>
+            <div class="flex flex-wrap gap-2.5 mt-2.5 pt-2 border-t border-slate-800/80 font-mono-num text-[10px] font-bold">
+              ${badges.join('')}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Bedroom Upgrades Card if in bedroom
+      let roomHtml = '';
+      if (loc.id === 'bedroom') {
+        const upgList = ROOM_UPGRADES.map(u => {
+          const owned = gameState.upgrades.includes(u.id);
+          const canAfford = !owned && gameState.cash >= u.cost;
+          return `
+            <div class="p-2.5 rounded-xl bg-[#111626] border ${owned ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg">${u.icon}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${u.name}</div>
+                  <div class="text-[10px] text-slate-400 leading-tight">${u.desc}</div>
+                </div>
+              </div>
+              <button type="button" ${owned || !canAfford ? 'disabled' : ''} onclick="buyRoomUpgrade('${u.id}')"
+                class="btn-game shrink-0 px-2.5 py-1.5 rounded-lg font-mono-num text-[11px] font-bold ${owned ? 'bg-emerald-500/20 text-emerald-300' : canAfford ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                ${owned ? '✓' : `£${u.cost}`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        roomHtml = `
+          <div class="bg-[#151b2e] border border-slate-800/90 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-display font-bold text-xs uppercase tracking-wider text-cyan-300">🛋️ Apartment Upgrades</h3>
+              <span class="text-[10px] text-slate-400">${gameState.upgrades.length}/${ROOM_UPGRADES.length} Installed</span>
+            </div>
+            <div class="space-y-2">${upgList}</div>
+          </div>
+        `;
+      }
+
+      // Live City Feed
+      const logsHtml = gameState.activityLog.slice(0, 4).map(l => `
+        <div class="flex items-start gap-2 text-[11px] py-1 border-b border-slate-800/50 last:border-none">
+          <span class="font-mono-num text-[9px] text-cyan-400/90 shrink-0 mt-0.5">${l.time.split('•')[1]}</span>
+          <span class="text-slate-300 leading-tight">${l.text}</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          ${actionsHtml}
+        </div>
+        ${roomHtml}
+        <div class="bg-[#121728] border border-slate-800/80 rounded-2xl p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">📡 City Feed</div>
+          <div>${logsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderCityTab(container) {
+      const cards = LOCATIONS.map(loc => {
+        const unlocked = isLocationUnlocked(loc);
+        const isCurrent = gameState.location === loc.id;
+        return `
+          <button type="button" ${!unlocked ? 'disabled' : ''} onclick="travelTo('${loc.id}')"
+            class="btn-game w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
+              isCurrent
+                ? 'bg-cyan-500/15 border-cyan-400/60 glow-cyan'
+                : unlocked
+                ? 'bg-[#151b2e] hover:bg-[#1c243d] border-slate-800'
+                : 'bg-[#101422] border-slate-800/60 opacity-60'
+            }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-2xl shrink-0">
+                ${unlocked ? loc.icon : '🔒'}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display font-bold text-sm text-white truncate">${loc.name}</span>
+                  ${isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold">HERE</span>' : ''}
+                </div>
+                <div class="text-[10px] text-cyan-300 font-medium">${loc.district}</div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">${unlocked ? loc.desc : loc.unlockHint}</div>
+              </div>
+            </div>
+            ${unlocked && !isCurrent ? '<span class="text-xs font-bold text-slate-300 shrink-0">GO →</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display font-bold text-sm text-white">New Veridia Metro & Districts</h3>
+          <span class="text-[11px] text-slate-400">${gameState.equipped.vehicle ? '🚗 Fast Ride Active' : '👟 On Foot'}</span>
+        </div>
+        <div class="space-y-2.5">${cards}</div>
+      `;
+    }
+
+    function travelTo(locId) {
+      if (gameState.location === locId) {
+        gameState.activeTab = 'actions';
+        renderAll();
+        return;
+      }
+      sfx.tab();
+      gameState.location = locId;
+      gameState.activeTab = 'actions';
+      // Travel takes 1h on foot, 0h with a vehicle!
+      if (!gameState.equipped.vehicle) {
+        advanceTime(1);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderBagTab(container, stats) {
+      const invHtml = gameState.inventory.map((id, idx) => {
+        const item = ITEMS_DB[id];
+        if (!item) return '';
+        const isEquipped = gameState.equipped.gear === id || gameState.equipped.vehicle === id;
+        let actionLabel = '';
+        if (item.type === 'consumable') actionLabel = 'USE';
+        else if (item.type === 'mystery') actionLabel = 'OPEN';
+        else if (item.type === 'gear' || item.type === 'vehicle') actionLabel = isEquipped ? 'UNEQUIP' : 'EQUIP';
+
+        return `
+          <div class="p-3 rounded-2xl bg-[#151b2e] border rarity-${item.rarity} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white truncate">${item.name}</span>
+                  ${isEquipped ? '<span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 text-[9px] font-bold">EQUIPPED</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-400 leading-tight mt-0.5">${item.desc}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${actionLabel ? `
+                <button type="button" onclick="useOrEquipItem(${idx})"
+                  class="btn-game px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${isEquipped ? 'bg-slate-700 text-slate-200' : 'bg-cyan-500 text-slate-950'}">
+                  ${actionLabel}
+                </button>
+              ` : ''}
+              ${id !== 'burner_phone' ? `
+                <button type="button" onclick="sellItem(${idx})" title="Sell Item"
+                  class="btn-game px-2 py-1.5 rounded-lg bg-slate-800 text-emerald-300 font-mono-num text-[10px] font-bold">
+                  +£${Math.max(5, Math.floor(item.price * 0.55))}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Collectible Sets Progress
+      const setsHtml = COLLECTIBLE_SETS.map(set => {
+        const ownedCount = set.items.filter(id => gameState.inventory.includes(id)).length;
+        const complete = ownedCount === set.items.length;
+        return `
+          <div class="p-3 rounded-2xl bg-[#131829] border ${complete ? 'border-amber-400/60' : 'border-slate-800'}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">${set.name}</span>
+              <span class="font-mono-num text-[10px] font-bold ${complete ? 'text-amber-300' : 'text-slate-400'}">${ownedCount}/3</span>
+            </div>
+            <div class="text-[10px] text-cyan-300 mt-0.5">Set Bonus: ${set.bonusText}</div>
+            <div class="grid grid-cols-3 gap-1.5 mt-2">
+              ${set.items.map(id => {
+                const it = ITEMS_DB[id];
+                const has = gameState.inventory.includes(id);
+                return `
+                  <div class="p-1.5 rounded-xl border text-center ${has ? 'bg-slate-800/90 border-cyan-500/40' : 'bg-slate-950/60 border-slate-800/60 opacity-45'}">
+                    <div class="text-base">${has ? it.icon : '❓'}</div>
+                    <div class="text-[9px] text-slate-300 truncate mt-0.5">${has ? it.name : 'Undiscovered'}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display font-bold text-sm text-white">Backpack & Gear (${gameState.inventory.length})</h3>
+          <button type="button" onclick="openShopModal()" class="btn-game px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
+            🛍️ Open Shop
+          </button>
+        </div>
+        <div class="space-y-2">${invHtml}</div>
+        <h3 class="font-display font-bold text-sm text-white pt-2 px-1">🏆 Collectible Shelf & Sets</h3>
+        <div class="space-y-2.5">${setsHtml}</div>
+      `;
+    }
+
+    function renderContactsTab(container) {
+      const npcCards = NPCS.map(npc => {
+        const aff = gameState.npcAffinity[npc.id] || 0;
+        const questDone = gameState.completedQuests.includes(npc.id);
+        return `
+          <button type="button" onclick="openNpcModal('${npc.id}')"
+            class="btn-game w-full text-left p-3 rounded-2xl bg-[#151b2e] hover:bg-[#1c243d] border border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderNpcSvg(npc, 46)}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display font-bold text-sm text-white truncate">${npc.name}</span>
+                  ${questDone ? '<span class="text-[10px] text-emerald-400 font-bold">✓</span>' : ''}
+                </div>
+                <div class="text-[10px] text-cyan-300 font-medium">${npc.role} • ${npc.location}</div>
+                <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+                  <div class="h-full bg-pink-400" style="width: ${aff}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono-num text-xs font-bold text-pink-300">${aff}%</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Meet →</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="px-1">
+          <h3 class="font-display font-bold text-sm text-white">Burner Phone Contacts</h3>
+          <p class="text-[11px] text-slate-400">Build relationships to unlock favors, cash rewards, and city secrets.</p>
+        </div>
+        <div class="space-y-2.5">${npcCards}</div>
+      `;
+    }
+
+    function renderProfileTab(container, stats) {
+      const skillList = [
+        { key: 'hustle', label: 'Hustle', icon: '⚡', desc: 'Boosts job payouts & physical gigs' },
+        { key: 'charm', label: 'Charm', icon: '✨', desc: 'Boosts social events, tips & networking' },
+        { key: 'street', label: 'Street Smarts', icon: '🧥', desc: 'Improves shady deals & salvage odds' },
+        { key: 'intellect', label: 'Intellect', icon: '💻', desc: 'Boosts tech contracts & hacking' },
+        { key: 'luck', label: 'Luck', icon: '🍀', desc: 'Increases rare drops & event odds' }
+      ];
+
+      const skillsHtml = skillList.map(sk => `
+        <div class="p-2.5 rounded-xl bg-[#111626] border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-white">${sk.icon} ${sk.label}</div>
+            <div class="text-[10px] text-slate-400">${sk.desc}</div>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-mono-num font-bold text-sm text-cyan-300">
+            ${stats[sk.key]}
+          </div>
+        </div>
+      `).join('');
+
+      const achHtml = ACHIEVEMENTS.map(a => {
+        const unlocked = gameState.achievements.includes(a.id);
+        return `
+          <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${unlocked ? 'bg-[#161e33] border-amber-400/40' : 'bg-[#0f1422] border-slate-800/70 opacity-50'}">
+            <span class="text-xl">${unlocked ? a.icon : '🔒'}</span>
+            <div>
+              <div class="text-xs font-bold text-white">${a.name}</div>
+              <div class="text-[10px] text-slate-400">${a.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const canPrestige = gameState.cash >= 5000 && gameState.level >= 8;
+
+      container.innerHTML = `
+        <div class="bg-[#151b2e] border border-slate-800 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-sm text-white">Skills & Attributes</h3>
+            <span class="text-[10px] text-slate-400">Gear & Set bonuses included</span>
+          </div>
+          <div class="space-y-2">${skillsHtml}</div>
+        </div>
+
+        <!-- Prestige / New City Legacy -->
+        <div class="bg-gradient-to-br from-[#1d1736] to-[#131a2e] border border-purple-500/40 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm text-purple-200">🌌 New City Legacy (Prestige)</h3>
+            <span class="font-mono-num text-xs font-bold text-amber-300">Legacy ★${gameState.legacy}</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1">
+            Retire with £5,000+ & Level 8+ to start a new life with permanent +1 to ALL starting skills per Legacy star!
+          </p>
+          <button type="button" ${!canPrestige ? 'disabled' : ''} onclick="triggerPrestige()"
+            class="btn-game w-full mt-2.5 py-2.5 rounded-xl font-display font-bold text-xs ${canPrestige ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' : 'bg-slate-800 text-slate-500'}">
+            ${canPrestige ? 'ASCEND TO NEXT LEGACY ★' : 'Requires £5,000 Cash & Level 8'}
+          </button>
+        </div>
+
+        <div class="bg-[#151b2e] border border-slate-800 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-sm text-white">Milestones & Trophies</h3>
+            <span class="font-mono-num text-xs text-amber-300">${gameState.achievements.length}/${ACHIEVEMENTS.length}</span>
+          </div>
+          <div class="space-y-2">${achHtml}</div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * CHARACTER CREATION & INITIALIZATION BOOTSTRAP
+     * ============================================================================
+     */
+    let selectedArchetype = 'streetwise';
+
+    function showCreationScreen() {
+      const screen = document.getElementById('creation-screen');
+      const list = document.getElementById('archetype-list');
+      document.getElementById('player-name-input').value = gameState.name || 'Alex';
+
+      if (gameState.legacy > 0) {
+        const badge = document.getElementById('legacy-badge');
+        badge.classList.remove('hidden');
+        badge.textContent = `Legacy ★${gameState.legacy} (+${gameState.legacy} All Skills)`;
+      }
+
+      list.innerHTML = ARCHETYPES.map(a => {
+        const active = selectedArchetype === a.id;
+        return `
+          <button type="button" onclick="selectedArchetype='${a.id}'; sfx.click(); showCreationScreen();"
+            class="btn-game w-full text-left p-3 rounded-2xl border transition ${
+              active ? 'bg-cyan-500/15 border-cyan-400 shadow-md' : 'bg-[#14192b] border-slate-800 hover:border-slate-700'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-sm text-white">${a.icon} ${a.name}</span>
+              <span class="text-[10px] font-mono-num font-bold text-cyan-300">${a.tag}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${a.desc}</p>
+          </button>
+        `;
+      }).join('');
+
+      screen.classList.remove('hidden');
+    }
+
+    document.getElementById('random-name-btn').onclick = () => {
+      sfx.click();
+      const names = ['Alex', 'Kai', 'Juno', 'Nico', 'Maya', 'Soren', 'Zara', 'Remy', 'Vesper', 'Toby'];
+      document.getElementById('player-name-input').value = names[Math.floor(Math.random() * names.length)];
+    };
+
+    document.getElementById('start-life-btn').onclick = () => {
+      sfx.init();
+      sfx.levelUp();
+      const rawName = document.getElementById('player-name-input').value.trim();
+      gameState.name = rawName || 'Alex';
+      gameState.archetype = selectedArchetype;
+
+      const arch = ARCHETYPES.find(a => a.id === selectedArchetype) || ARCHETYPES[0];
+      Object.entries(arch.bonuses).forEach(([k, v]) => {
+        gameState.skills[k] = (gameState.skills[k] || 1) + v;
+      });
+      if (arch.repBonus) gameState.rep += arch.repBonus;
+      if (arch.cashBonus) gameState.cash += arch.cashBonus;
+      if (arch.energyBonus) {
+        gameState.maxEnergy += arch.energyBonus;
+        gameState.energy = gameState.maxEnergy;
+      }
+      if (arch.startItem && !gameState.inventory.includes(arch.startItem)) {
+        gameState.inventory.push(arch.startItem);
+        gameState.equipped.gear = arch.startItem;
+      }
+
+      gameState.initialized = true;
+      refreshDailyShop(true);
+      saveState();
+      document.getElementById('creation-screen').classList.add('hidden');
+      renderAll();
+    };
+
+    // Bottom Navigation Listeners
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        sfx.tab();
+        gameState.activeTab = btn.dataset.tab;
+        saveState();
+        renderAll();
+      };
+    });
+
+    // Audio Modal Controls
+    function syncAudioUI() {
+      const mBtn = document.getElementById('toggle-mute-btn');
+      const icon = document.getElementById('audio-icon-indicator');
+      mBtn.textContent = sfx.settings.muted ? 'MUTED' : 'ON';
+      mBtn.className = `btn-game px-3.5 py-2 rounded-xl font-bold ${sfx.settings.muted ? 'bg-rose-500 text-white' : 'bg-cyan-500 text-slate-950'}`;
+      icon.textContent = sfx.settings.muted ? '🔇' : '🔊';
+
+      document.getElementById('vol-master').value = Math.round(sfx.settings.master * 100);
+      document.getElementById('vol-master-val').textContent = `${Math.round(sfx.settings.master * 100)}%`;
+
+      document.getElementById('vol-music').value = Math.round(sfx.settings.music * 100);
+      document.getElementById('vol-music-val').textContent = `${Math.round(sfx.settings.music * 100)}%`;
+
+      document.getElementById('vol-sfx').value = Math.round(sfx.settings.sfx * 100);
+      document.getElementById('vol-sfx-val').textContent = `${Math.round(sfx.settings.sfx * 100)}%`;
+    }
+
+    document.getElementById('open-audio-btn').onclick = () => {
+      sfx.click();
+      syncAudioUI();
+      document.getElementById('audio-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('close-audio-btn').onclick = () => {
+      sfx.click();
+      document.getElementById('audio-modal').classList.add('hidden');
+    };
+
+    document.getElementById('toggle-mute-btn').onclick = () => {
+      sfx.init();
+      sfx.settings.muted = !sfx.settings.muted;
+      sfx.applyVolumes();
+      sfx.saveSettings();
+      syncAudioUI();
+      if (!sfx.settings.muted) sfx.click();
+    };
+
+    document.getElementById('vol-master').oninput = (e) => {
+      sfx.init();
+      sfx.settings.master = e.target.value / 100;
+      sfx.applyVolumes();
+      sfx.saveSettings();
+      syncAudioUI();
+    };
+
+    document.getElementById('vol-music').oninput = (e) => {
+      sfx.init();
+      sfx.settings.music = e.target.value / 100;
+      sfx.applyVolumes();
+      sfx.saveSettings();
+      syncAudioUI();
+    };
+
+    document.getElementById('vol-sfx').oninput = (e) => {
+      sfx.init();
+      sfx.settings.sfx = e.target.value / 100;
+      sfx.applyVolumes();
+      sfx.saveSettings();
+      syncAudioUI();
+    };
+
+    document.getElementById('hard-reset-btn').onclick = () => {
+      localStorage.removeItem('afterhours_save_v1');
+      gameState = DEFAULT_STATE();
+      window.gameState = gameState;
+      document.getElementById('audio-modal').classList.add('hidden');
+      showCreationScreen();
+    };
+
+    // Boot Application
+    window.onload = () => {
+      const skyline = new SkylineRenderer('city-canvas');
+      skyline.draw();
+      syncAudioUI();
+
+      if (!gameState.initialized) {
+        showCreationScreen();
+      } else {
+        refreshDailyShop();
+        renderAll();
+      }
+    };
+  </script>
+</body>
+</html>
