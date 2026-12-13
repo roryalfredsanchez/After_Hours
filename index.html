@@ -176,7 +176,7 @@
         </div>
         <h1 class="font-display text-3xl font-bold tracking-tight text-white">AFTER <span class="text-cyan-400">HOURS</span></h1>
         <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-          One suitcase, £100 in your pocket, a burner phone, and a cramped rented room. Build an empire, collect rare relics, and rise from nobody to a city legend.
+          One suitcase, £100 in your pocket, a burner phone, and a cramped rented room. Build a career, trade markets, start a family, and rise from nobody to a city legend.
         </p>
 
         <!-- Name Input -->
@@ -195,17 +195,13 @@
         <!-- Portrait Selector -->
         <div class="mt-4">
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Choose Look</label>
-          <div id="creation-avatar-grid" class="grid grid-cols-4 gap-2">
-            <!-- Populated by JS -->
-          </div>
+          <div id="creation-avatar-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
 
         <!-- Life Aspiration / Goal -->
         <div class="mt-4">
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Life Aspiration & Perk</label>
-          <div id="archetype-list" class="grid grid-cols-1 gap-2">
-            <!-- Populated by JS -->
-          </div>
+          <div id="archetype-list" class="grid grid-cols-1 gap-2"></div>
         </div>
       </div>
 
@@ -225,12 +221,9 @@
     <header class="shrink-0 bg-[#0d0f1a] border-b border-slate-800/90 z-20 safe-top">
       <!-- Top Resource Strip -->
       <div class="px-3.5 pt-2 pb-1.5 flex items-center justify-between gap-2">
-        <!-- Clickable Identity Pill (Opens Name/Avatar/Career Editor) -->
         <button id="open-identity-btn" type="button" title="Edit Name, Portrait & Career"
           class="btn-game flex items-center gap-2 min-w-0 bg-[#14192b] hover:bg-[#1b223a] border border-slate-800 hover:border-cyan-500/40 rounded-2xl pr-2.5 pl-1 py-1 text-left">
-          <div id="hud-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/30 to-purple-600/30 border border-cyan-400/40 flex items-center justify-center shrink-0 overflow-hidden">
-            <!-- Mini SVG Avatar -->
-          </div>
+          <div id="hud-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/30 to-purple-600/30 border border-cyan-400/40 flex items-center justify-center shrink-0 overflow-hidden"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-1">
               <span id="hud-name" class="font-display font-bold text-sm text-white truncate">Alex</span>
@@ -293,7 +286,6 @@
       <!-- Animated Pixel-Art Lifestyle & Skyline Banner -->
       <div class="relative w-full h-24 bg-[#070912] border-t border-slate-800/80 overflow-hidden">
         <canvas id="city-canvas" class="w-full h-full block"></canvas>
-        <!-- Overlay Location & Time Pill -->
         <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#0d111e] via-[#0d111e]/75 to-transparent flex items-end justify-between">
           <div>
             <div class="flex items-center gap-1.5">
@@ -303,8 +295,11 @@
             <p id="banner-loc-sub" class="text-[10px] text-slate-300/90 truncate max-w-[215px]">Quiet room above a late-night laundromat.</p>
           </div>
           <div class="text-right">
-            <div id="banner-day-time" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 font-mono-num text-[10px] font-bold text-cyan-300">
-              DAY 1 • 09:00
+            <div class="flex items-center justify-end gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 font-mono-num text-[9px] font-bold text-emerald-200">v2.7</span>
+              <div id="banner-day-time" class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700/80 font-mono-num text-[10px] font-bold text-cyan-300">
+                DAY 1 • 09:00
+              </div>
             </div>
             <div id="banner-weather" class="text-[10px] text-slate-300 mt-0.5 font-medium">
               🌦️ Light Drizzle
@@ -313,20 +308,18 @@
         </div>
       </div>
 
-      <!-- LIVE CITY EVENT / NEWS TICKER -->
-      <div id="city-news-bar" class="px-3.5 py-1.5 bg-gradient-to-r from-cyan-950/70 via-[#12182b] to-purple-950/70 border-t border-cyan-500/20 flex items-center justify-between gap-2 text-[10px]">
+      <!-- LIVE CITY EVENT / NEWS TICKER (Clickable for Live Broadcast & Scanner) -->
+      <button id="city-news-bar" type="button" onclick="openCityEventDetails()" class="w-full px-3.5 py-1.5 bg-gradient-to-r from-cyan-950/80 via-[#12182b] to-purple-950/80 hover:brightness-110 border-t border-cyan-500/25 flex items-center justify-between gap-2 text-[10px] text-left">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold uppercase tracking-wider shrink-0">LIVE</span>
-          <span id="city-news-text" class="text-cyan-100 font-medium truncate">Tech Boom: Business District payouts +25% today!</span>
+          <span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 font-bold uppercase tracking-wider shrink-0">LIVE</span>
+          <span id="city-news-text" class="text-cyan-100 font-medium truncate">Tech Surge at Helios Towers!</span>
         </div>
-        <span id="city-news-badge" class="shrink-0 font-mono-num text-amber-300 font-bold">+25% PAY</span>
-      </div>
+        <span id="city-news-badge" class="shrink-0 font-mono-num text-amber-300 font-bold">+30% BIZ PAY ›</span>
+      </button>
     </header>
 
     <!-- MAIN SCROLLABLE GAME VIEWPORT -->
-    <main id="main-viewport" class="flex-1 overflow-y-auto game-scroll p-3.5 space-y-3 pb-24">
-      <!-- Dynamic Tab Content Injected Here -->
-    </main>
+    <main id="main-viewport" class="flex-1 overflow-y-auto game-scroll p-3.5 space-y-3 pb-24"></main>
 
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="shrink-0 bg-[#0c101c]/95 backdrop-blur-md border-t border-slate-800/90 px-2 pt-1.5 safe-bottom grid grid-cols-5 gap-1 z-20">
@@ -355,31 +348,25 @@
     <!-- RANDOM EVENT / ENCOUNTER MODAL -->
     <div id="event-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div id="event-card" class="animate-card-in w-full max-w-sm bg-[#14192b] border-2 border-cyan-500/50 rounded-3xl overflow-hidden shadow-2xl">
-        <!-- Event Art Header -->
         <div id="event-art-banner" class="h-32 relative bg-gradient-to-br from-indigo-950 via-slate-900 to-cyan-950 flex items-center justify-center border-b border-slate-800">
           <div id="event-svg-holder" class="w-24 h-24 flex items-center justify-center"></div>
           <span id="event-rarity-pill" class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
             Encounter
           </span>
         </div>
-        <!-- Event Body -->
         <div class="p-4">
           <h3 id="event-title" class="font-display font-bold text-lg text-white leading-snug">Midnight Offer</h3>
           <p id="event-desc" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
             Someone taps your shoulder near the neon crosswalk.
           </p>
-          <div id="event-choices" class="mt-4 space-y-2">
-            <!-- Choices injected dynamically -->
-          </div>
+          <div id="event-choices" class="mt-4 space-y-2"></div>
         </div>
       </div>
     </div>
 
-    <!-- INTERACTIVE MODAL (Shop, Businesses, Dice Mini-Game, NPCs, Identity Editor) -->
+    <!-- INTERACTIVE MODAL (Shop, Markets, Businesses, Dice, NPCs, Identity) -->
     <div id="custom-modal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div id="custom-modal-box" class="animate-card-in w-full max-w-sm bg-[#14192b] border border-slate-700 rounded-3xl p-4 shadow-2xl max-h-[85dvh] overflow-y-auto game-scroll">
-        <!-- Dynamic Content -->
-      </div>
+      <div id="custom-modal-box" class="animate-card-in w-full max-w-sm bg-[#14192b] border border-slate-700 rounded-3xl p-4 shadow-2xl max-h-[85dvh] overflow-y-auto game-scroll"></div>
     </div>
 
     <!-- AUDIO & SETTINGS MODAL -->
@@ -394,7 +381,6 @@
         </div>
 
         <div class="space-y-4 text-xs">
-          <!-- Mute Toggle & Test Sound -->
           <div class="flex items-center justify-between bg-[#1b2238] p-3 rounded-2xl border border-slate-700/70">
             <div>
               <div class="font-bold text-white text-sm">Audio Engine</div>
@@ -410,7 +396,6 @@
             </div>
           </div>
 
-          <!-- Sliders -->
           <div class="space-y-3 bg-[#1b2238] p-3.5 rounded-2xl border border-slate-700/70">
             <div>
               <div class="flex justify-between mb-1">
@@ -436,10 +421,12 @@
               <input id="vol-sfx" type="range" min="0" max="100" value="85" class="w-full accent-emerald-400 cursor-pointer" />
             </div>
           </div>
-
           <!-- Save Management -->
           <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
-            <span class="text-[11px] text-emerald-400 font-medium">✓ Auto-save active</span>
+            <div>
+              <div class="text-[11px] text-emerald-400 font-medium">✓ Auto-save active</div>
+              <div class="text-[10px] font-mono-num text-slate-400">Build v2.7 • Careers, 8 Homes & Family Naming</div>
+            </div>
             <button id="hard-reset-btn" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-semibold hover:bg-rose-500/25">
               Reset Save
             </button>
@@ -452,9 +439,7 @@
   <script>
     /**
      * ============================================================================
-     * AFTER HOURS — BULLETPROOF MOBILE / iOS WEB AUDIO ENGINE
-     * Automatically creates, unlocks, and resumes AudioContext on any touch/tap,
-     * plays warm lo-fi synth chords, rain ambience, and crisp game sound effects.
+     * AFTER HOURS (v2.6) — BULLETPROOF MOBILE / iOS WEB AUDIO ENGINE
      * ============================================================================
      */
     class SoundEngine {
@@ -477,13 +462,12 @@
           sfx: 0.85
         };
 
-        // Global iOS/Android gesture unlock listeners
         const unlock = () => this.unlock();
         ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
           document.addEventListener(evt, unlock, { passive: true });
         });
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && this.ctx && this.ctx.state !== 'running') {
+          if (!document.hidden && this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
         });
@@ -494,92 +478,85 @@
       }
 
       unlock() {
-        if (!this.isInitialized) {
-          this.init();
-        }
-        if (this.ctx && this.ctx.state !== 'running') {
-          this.ctx.resume().catch(() => {});
-        }
-      }
-
-      init() {
-        if (this.isInitialized && this.ctx && this.ctx.state !== 'closed') {
-          if (this.ctx.state !== 'running') {
-            this.ctx.resume().catch(() => {});
-          }
-          return;
-        }
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          this.ctx = new AudioCtx();
+          if (!this.isInitialized || !this.ctx || this.ctx.state === 'closed') {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
 
-          this.masterGain = this.ctx.createGain();
-          this.musicGain = this.ctx.createGain();
-          this.sfxGain = this.ctx.createGain();
-          this.ambienceGain = this.ctx.createGain();
+            this.masterGain = this.ctx.createGain();
+            this.musicGain = this.ctx.createGain();
+            this.sfxGain = this.ctx.createGain();
+            this.ambienceGain = this.ctx.createGain();
 
-          this.musicGain.connect(this.masterGain);
-          this.ambienceGain.connect(this.musicGain);
-          this.sfxGain.connect(this.masterGain);
-          this.masterGain.connect(this.ctx.destination);
+            this.musicGain.connect(this.masterGain);
+            this.ambienceGain.connect(this.masterGain);
+            this.sfxGain.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
 
-          this.applyVolumes();
-          this.startRainAmbience();
-          this.startLoFiLoop();
-          this.isInitialized = true;
-          if (this.ctx.state !== 'running') {
-            this.ctx.resume().catch(() => {});
+            this.isInitialized = true;
+            this.applyVolumes();
+            this.startAmbience();
+            this.startLoFiLoop();
+          }
+
+          if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+            this.ctx.resume().then(() => {
+              this.applyVolumes();
+            }).catch(() => {});
           }
         } catch (e) {
-          console.warn('Web Audio init issue:', e);
+          console.warn('Audio unlock skipped:', e);
         }
       }
 
       applyVolumes() {
-        if (!this.ctx) return;
+        if (!this.ctx || !this.masterGain) return;
         const now = this.ctx.currentTime;
-        const m = this.settings.muted ? 0 : this.settings.master;
-        this.masterGain.gain.setValueAtTime(m, now);
-        this.musicGain.gain.setValueAtTime(this.settings.music * 0.55, now);
-        this.sfxGain.gain.setValueAtTime(this.settings.sfx * 0.75, now);
+        const masterVal = this.settings.muted ? 0 : this.settings.master;
+        this.masterGain.gain.setTargetAtTime(masterVal, now, 0.03);
+        this.musicGain.gain.setTargetAtTime(this.settings.music * 0.45, now, 0.03);
+        this.ambienceGain.gain.setTargetAtTime(this.settings.music * 0.20, now, 0.03);
+        this.sfxGain.gain.setTargetAtTime(this.settings.sfx * 0.85, now, 0.03);
       }
 
-      setWeatherAmbience(weather) {
-        if (!this.ambienceGain || !this.ctx) return;
-        const level = weather === 'Downpour' ? 0.25 : weather === 'Drizzle' ? 0.14 : 0.06;
-        this.ambienceGain.gain.setValueAtTime(level, this.ctx.currentTime);
-      }
-
-      startRainAmbience() {
+      startAmbience() {
+        if (!this.ctx) return;
         const bufferSize = this.ctx.sampleRate * 3;
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        let b0 = 0, b1 = 0, b2 = 0;
         for (let i = 0; i < bufferSize; i++) {
           const white = Math.random() * 2 - 1;
-          b0 = 0.99886 * b0 + white * 0.0555179;
-          b1 = 0.99332 * b1 + white * 0.0750759;
-          b2 = 0.96900 * b2 + white * 0.1538520;
-          b3 = 0.86650 * b3 + white * 0.3104856;
-          b4 = 0.55000 * b4 + white * 0.5329522;
-          b5 = -0.7616 * b5 - white * 0.0168980;
-          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
-          b6 = white * 0.115926;
+          b0 = 0.99765 * b0 + white * 0.0990460;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.045;
         }
-
         const noise = this.ctx.createBufferSource();
         noise.buffer = buffer;
         noise.loop = true;
 
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 720;
+        this.rainFilter = this.ctx.createBiquadFilter();
+        this.rainFilter.type = 'bandpass';
+        this.rainFilter.frequency.value = 650;
+        this.rainFilter.Q.value = 0.75;
 
-        this.ambienceGain.gain.value = 0.14;
-        noise.connect(filter);
-        filter.connect(this.ambienceGain);
+        noise.connect(this.rainFilter);
+        this.rainFilter.connect(this.ambienceGain);
         noise.start(0);
+      }
+
+      setWeatherAmbience(weather) {
+        if (!this.rainFilter || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (weather === 'Downpour') {
+          this.rainFilter.frequency.setTargetAtTime(1050, now, 0.4);
+        } else if (weather === 'Drizzle') {
+          this.rainFilter.frequency.setTargetAtTime(750, now, 0.4);
+        } else {
+          this.rainFilter.frequency.setTargetAtTime(280, now, 0.4);
+        }
       }
 
       startLoFiLoop() {
@@ -588,16 +565,16 @@
 
         const progressions = [
           [
-            [53, 57, 60, 64, 67], // Fmaj9
-            [52, 55, 59, 62, 67], // Em7
-            [50, 53, 57, 60, 64], // Dm9
-            [48, 52, 55, 59, 62]  // Cmaj9
+            [60, 64, 67, 71],
+            [57, 60, 64, 67],
+            [53, 57, 60, 64],
+            [55, 59, 62, 67]
           ],
           [
-            [57, 60, 64, 67, 71], // Am9
-            [53, 57, 60, 64, 67], // Fmaj9
-            [55, 59, 62, 65, 69], // G13
-            [52, 55, 59, 62, 66]  // Em9
+            [62, 65, 69, 72],
+            [55, 59, 62, 65],
+            [60, 64, 67, 71],
+            [57, 60, 64, 69]
           ]
         ];
 
@@ -666,19 +643,12 @@
         osc.stop(now + duration + 0.02);
       }
 
-      click() {
-        this.playTone(560, 'triangle', 0.06, 0.22, 0, 390);
-      }
-
-      tab() {
-        this.playTone(460, 'sine', 0.065, 0.18, 0, 640);
-      }
-
+      click() { this.playTone(560, 'triangle', 0.06, 0.22, 0, 390); }
+      tab() { this.playTone(460, 'sine', 0.065, 0.18, 0, 640); }
       coin() {
         this.playTone(987.77, 'sine', 0.09, 0.28, 0);
         this.playTone(1318.51, 'sine', 0.24, 0.30, 0.065);
       }
-
       itemFound(isRare = false) {
         if (isRare) {
           [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
@@ -689,19 +659,15 @@
           this.playTone(880, 'triangle', 0.2, 0.24, 0.07);
         }
       }
-
       levelUp() {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((n, i) => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
           this.playTone(n, 'triangle', 0.24, 0.32, i * 0.09);
         });
       }
-
       fail() {
         this.playTone(260, 'sawtooth', 0.16, 0.18, 0, 180);
         this.playTone(190, 'sawtooth', 0.24, 0.18, 0.12, 130);
       }
-
       eventPopup() {
         this.playTone(392, 'sine', 0.12, 0.24, 0);
         this.playTone(523.25, 'sine', 0.18, 0.26, 0.08);
@@ -712,7 +678,7 @@
 
     /**
      * ============================================================================
-     * GAME DATA & PROGRESSION CONTENT (Homes, Cars, Careers, Events, Quests)
+     * GAME DATA & PROGRESSION CONTENT
      * ============================================================================
      */
     const AVATAR_STYLES = [
@@ -741,7 +707,7 @@
         name: 'High-Society Icon',
         icon: '✨',
         tag: '+2 Charm • +10 Reputation',
-        desc: 'Goal: Build powerful alliances, earn 100+ Reputation, and move into a Mansion.',
+        desc: 'Goal: Build alliances, earn 100+ Reputation, marry & move into a Mansion.',
         bonuses: { charm: 2 },
         repBonus: 10,
         startItem: 'vintage_shades'
@@ -751,7 +717,7 @@
         name: 'Tech Visionary',
         icon: '💻',
         tag: '+2 Intellect • +£40 Cash',
-        desc: 'Goal: Outsmart Helios Towers, decode orbital signals, and build digital wealth.',
+        desc: 'Goal: Outsmart Helios Towers, trade stocks & crypto, and build digital wealth.',
         bonuses: { intellect: 2 },
         cashBonus: 40,
         startItem: 'cyber_deck'
@@ -761,74 +727,42 @@
         name: 'Self-Made Mogul',
         icon: '⚡',
         tag: '+2 Hustle • +15 Max Energy',
-        desc: 'Goal: Acquire city businesses, buy exotic cars, and reach £10,000+ net worth.',
+        desc: 'Goal: Acquire city businesses, collect exotic cars, and reach £15,000+.',
         bonuses: { hustle: 2 },
         energyBonus: 15,
         startItem: 'energy_thermos'
       }
     ];
 
-    // Visual Homes Progression (Displayed on Skyline & Lifestyle Showcase!)
     const HOMES_LIST = [
-      {
-        id: 'home_room',
-        name: 'Rented Bedroom #4B',
-        tier: 'Starter Room',
-        cost: 0,
-        reqRep: 0,
-        icon: '🛏️',
-        maxEnergyBonus: 0,
-        dailyRep: 0,
-        color: '#64748b',
-        desc: 'A cramped single room above a 24-hour laundromat. Every legend starts somewhere.'
-      },
-      {
-        id: 'home_studio',
-        name: 'Neon Canal Studio Flat',
-        tier: 'Modern Apartment',
-        cost: 650,
-        reqRep: 10,
-        icon: '🏢',
-        maxEnergyBonus: 15,
-        dailyRep: 1,
-        color: '#22d3ee',
-        desc: 'Exposed brick, private kitchenette, and glowing canal views. +15 Max Energy & +1 Rep/day.'
-      },
-      {
-        id: 'home_penthouse',
-        name: 'Helios Skyline Penthouse',
-        tier: 'Luxury Penthouse',
-        cost: 2800,
-        reqRep: 35,
-        icon: '🌆',
-        maxEnergyBonus: 35,
-        dailyRep: 4,
-        color: '#a855f7',
-        desc: 'Floor-to-ceiling glass above the clouds with private helipad access. +35 Max Energy & +4 Rep/day.'
-      },
-      {
-        id: 'home_mansion',
-        name: 'Veridia Hilltop Mansion',
-        tier: 'Iconic Estate',
-        cost: 8500,
-        reqRep: 75,
-        icon: '🏰',
-        maxEnergyBonus: 60,
-        dailyRep: 10,
-        color: '#fbbf24',
-        desc: 'Gated glass-and-marble estate overlooking all of New Veridia. +60 Max Energy & +10 Rep/day.'
-      }
+      { id: 'home_room', name: 'Rented Bedroom #4B', tier: 'Starter Room', cost: 0, dailyUpkeep: 18, reqRep: 0, icon: '🛏️', maxEnergyBonus: 0, dailyRep: 0, color: '#64748b', desc: 'Cramped room above a laundromat. Rent: £18/day.' },
+      { id: 'home_basement', name: 'Lantern Row Garden Flat', tier: '1-Bed Apartment', cost: 450, dailyUpkeep: 28, reqRep: 6, icon: '🚪', maxEnergyBonus: 8, dailyRep: 1, color: '#38bdf8', desc: 'Private entrance & courtyard. +8 Max Energy, +1 Rep/day. Upkeep: £28/day.' },
+      { id: 'home_studio', name: 'Neon Canal Studio Flat', tier: 'Modern Studio', cost: 1100, dailyUpkeep: 45, reqRep: 14, icon: '🏢', maxEnergyBonus: 16, dailyRep: 2, color: '#22d3ee', desc: 'Exposed brick & glowing canal views. +16 Max Energy, +2 Rep/day. Upkeep: £45/day.' },
+      { id: 'home_loft', name: 'Pier 9 Industrial Sky-Loft', tier: 'Warehouse Loft', cost: 2400, dailyUpkeep: 75, reqRep: 24, icon: '🏭', maxEnergyBonus: 25, dailyRep: 3, color: '#f97316', desc: 'Double-height timber beams & garage bay. +25 Max Energy, +3 Rep/day. Upkeep: £75/day.' },
+      { id: 'home_townhouse', name: 'Veridia Riverside Townhouse', tier: '3-Storey Townhouse', cost: 4800, dailyUpkeep: 120, reqRep: 38, icon: '🏡', maxEnergyBonus: 35, dailyRep: 5, color: '#10b981', desc: 'Ideal family home with private garden & study. +35 Max Energy, +5 Rep/day.' },
+      { id: 'home_penthouse', name: 'Helios Skyline Penthouse', tier: 'Luxury Penthouse', cost: 9500, dailyUpkeep: 220, reqRep: 55, icon: '🌆', maxEnergyBonus: 48, dailyRep: 8, color: '#a855f7', desc: 'Floor-to-ceiling glass above the clouds. +48 Max Energy, +8 Rep/day.' },
+      { id: 'home_mansion', name: 'Veridia Hilltop Mansion', tier: 'Gated Estate', cost: 22000, dailyUpkeep: 420, reqRep: 80, icon: '🏰', maxEnergyBonus: 65, dailyRep: 14, color: '#fbbf24', desc: 'Marble estate with pool & 6-car showroom. +65 Max Energy, +14 Rep/day.' },
+      { id: 'home_palace', name: 'The Sovereign Sky-Palace', tier: 'Architectural Wonder', cost: 55000, dailyUpkeep: 850, reqRep: 120, icon: '👑', maxEnergyBonus: 90, dailyRep: 25, color: '#f43f5e', desc: 'Triple-level crown spire dominating New Veridia. +90 Max Energy, +25 Rep/day.' }
     ];
 
-    // Career Path Ladder
     const CAREERS_LIST = [
-      { id: 'career_gig', name: 'Street Gig Freelancer', payBonus: 1.0, reqLevel: 1, reqRep: 0, icon: '📦', desc: 'Taking odd jobs and deliveries around the city.' },
-      { id: 'career_analyst', name: 'Junior Neon-Tech Analyst', payBonus: 1.2, reqLevel: 3, reqRep: 12, icon: '💻', desc: '+20% cash on all city jobs & consulting.' },
-      { id: 'career_director', name: 'Veridia Brand Director', payBonus: 1.45, reqLevel: 5, reqRep: 30, icon: '💼', desc: '+45% cash on all city jobs & VIP status.' },
-      { id: 'career_mogul', name: 'Syndicate Managing Partner', payBonus: 1.8, reqLevel: 8, reqRep: 65, icon: '👑', desc: '+80% cash on all city jobs. You shape the skyline.' }
+      { id: 'career_unemployed', track: 'Freelance', name: 'Unemployed / Odd Jobs', shiftPay: 0, payBonus: 1.0, reqLevel: 1, reqRep: 0, reqSkill: null, reqSkillVal: 0, energyCost: 0, icon: '📦', desc: 'No steady salary. Apply for a real career in Business District or Lifestyle.' },
+      { id: 'career_barista', track: 'Hospitality', name: 'Midnight Espresso Barista', shiftPay: 48, payBonus: 1.05, reqLevel: 1, reqRep: 0, reqSkill: 'charm', reqSkillVal: 2, energyCost: 22, icon: '☕', desc: 'Steady shift work (£48/shift) + tips.' },
+      { id: 'career_junior_dev', track: 'Tech', name: 'Junior Systems Coder', shiftPay: 85, payBonus: 1.12, reqLevel: 2, reqRep: 8, reqSkill: 'intellect', reqSkillVal: 3, energyCost: 26, icon: '💻', desc: 'Write backend scripts for Veridia startups (£85/shift).' },
+      { id: 'career_tuner', track: 'Automotive', name: 'Pier 9 Performance Tuner', shiftPay: 115, payBonus: 1.18, reqLevel: 3, reqRep: 15, reqSkill: 'hustle', reqSkillVal: 4, energyCost: 28, icon: '🔧', desc: 'Dyno-tune street & track builds (£115/shift).' },
+      { id: 'career_brand_mgr', track: 'Corporate', name: 'Helios Brand Strategist', shiftPay: 165, payBonus: 1.25, reqLevel: 4, reqRep: 25, reqSkill: 'charm', reqSkillVal: 5, energyCost: 30, icon: '💼', desc: 'Lead downtown campaigns (£165/shift).' },
+      { id: 'career_cyber_arch', track: 'Tech', name: 'Lead Cyber Architect', shiftPay: 245, payBonus: 1.35, reqLevel: 6, reqRep: 40, reqSkill: 'intellect', reqSkillVal: 7, energyCost: 32, icon: '🛡️', desc: 'Secure Helios mainframe networks (£245/shift).' },
+      { id: 'career_exec_dir', track: 'Corporate', name: 'VP of Veridia Ventures', shiftPay: 360, payBonus: 1.5, reqLevel: 8, reqRep: 65, reqSkill: 'charm', reqSkillVal: 8, energyCost: 34, icon: '🏛️', desc: 'Direct multi-million pound acquisitions (£360/shift).' },
+      { id: 'career_ceo', track: 'Executive', name: 'Syndicate Chief Executive', shiftPay: 550, payBonus: 1.75, reqLevel: 10, reqRep: 95, reqSkill: 'intellect', reqSkillVal: 10, energyCost: 35, icon: '👑', desc: 'Command New Veridia’s skyline economy (£550/shift).' }
     ];
 
-    // Live City Events / News Feed that rotate every few hours/days
+    const MARKET_ASSETS = [
+      { id: 'helios_tech', name: 'Helios AI Corp', ticker: 'HLOS', basePrice: 120, icon: '💠', desc: 'Blue-chip skyscraper tech giant.' },
+      { id: 'neon_energy', name: 'Neon Grid Power', ticker: 'NEON', basePrice: 65, icon: '⚡', desc: 'City-wide municipal energy utility.' },
+      { id: 'veridia_coin', name: 'Veridia SynthCoin', ticker: 'VSC', basePrice: 40, icon: '🪙', desc: 'High-volatility underground digital token.' },
+      { id: 'pier9_freight', name: 'Pier 9 Logistics', ticker: 'P9LX', basePrice: 90, icon: '🚢', desc: 'Maritime shipping & autonomous cargo.' }
+    ];
+
     const CITY_EVENTS = [
       { id: 'tech_boom', headline: 'Tech Surge at Helios Towers!', badge: '+30% BIZ PAY', district: 'business', mult: 1.3, desc: 'Business District gigs pay 30% extra right now.' },
       { id: 'night_rush', headline: 'Midnight Festival on Neon Strip!', badge: '+30% CLUB PAY', district: 'entertainment', mult: 1.3, desc: 'Entertainment District gigs pay 30% extra.' },
@@ -837,15 +771,14 @@
       { id: 'lucky_rain', headline: 'Neon Aurora Over New Veridia!', badge: '2X RARE FINDS', district: 'all', dropBoost: 0.25, desc: 'Increased chance of finding rare items & random encounters everywhere!' }
     ];
 
-    // Guided Milestone Quests so the player ALWAYS has a clear purpose & reward
     const MILESTONE_QUESTS = [
-      { id: 'q1', title: 'First Payday', desc: 'Reach £250 in cash by working gigs in the City.', rewardCash: 100, rewardRep: 5, progress: s => Math.min(250, s.cash), target: 250, unit: '£' },
-      { id: 'q2', title: 'Gear Up for the Night', desc: 'Buy or equip any Gear or Vehicle from the Shopping District.', rewardCash: 150, rewardRep: 8, progress: s => (s.equipped.vehicle || (s.equipped.gear && s.equipped.gear !== 'burner_phone')) ? 1 : 0, target: 1, unit: '' },
-      { id: 'q3', title: 'Move Out of Room #4B', desc: 'Upgrade your home to the Neon Canal Studio Flat in Lifestyle.', rewardCash: 300, rewardRep: 12, progress: s => s.homeId !== 'home_room' ? 1 : 0, target: 1, unit: '' },
-      { id: 'q4', title: 'Make Money While You Sleep', desc: 'Acquire your first passive Business in the Business District.', rewardCash: 450, rewardRep: 15, progress: s => Math.min(1, s.businesses.length), target: 1, unit: '' },
-      { id: 'q5', title: 'Wheels on Neon', desc: 'Own and equip any Vehicle (E-Scooter, GT Coupe, or Pulse Bike).', rewardCash: 600, rewardRep: 20, progress: s => s.equipped.vehicle ? 1 : 0, target: 1, unit: '' },
-      { id: 'q6', title: 'Skyline Penthouse Living', desc: 'Move into the Helios Skyline Penthouse or Veridia Mansion.', rewardCash: 1500, rewardRep: 35, progress: s => (s.homeId === 'home_penthouse' || s.homeId === 'home_mansion') ? 1 : 0, target: 1, unit: '' },
-      { id: 'q7', title: 'Lord of New Veridia', desc: 'Own the Veridia Hilltop Mansion and accumulate £10,000.', rewardCash: 5000, rewardRep: 100, progress: s => (s.homeId === 'home_mansion' && s.cash >= 10000) ? 1 : 0, target: 1, unit: '' }
+      { id: 'q1', title: 'First Payday', desc: 'Reach £250 in cash by working gigs in the City.', rewardCash: 90, rewardRep: 5, progress: s => Math.min(250, s.cash), target: 250, unit: '£' },
+      { id: 'q2', title: 'Land a Regular Job', desc: 'Apply for your first real career in Lifestyle → Jobs.', rewardCash: 140, rewardRep: 8, progress: s => s.careerId && s.careerId !== 'career_unemployed' ? 1 : 0, target: 1, unit: '' },
+      { id: 'q3', title: 'Move Out of Room #4B', desc: 'Buy Lantern Row Garden Flat or better in Lifestyle → Real Estate.', rewardCash: 260, rewardRep: 12, progress: s => s.homeId !== 'home_room' ? 1 : 0, target: 1, unit: '' },
+      { id: 'q4', title: 'Make Money While You Sleep', desc: 'Acquire your first passive Business in the Business District.', rewardCash: 420, rewardRep: 15, progress: s => Math.min(1, s.businesses.length), target: 1, unit: '' },
+      { id: 'q5', title: 'First Set of Wheels', desc: 'Buy and drive any car from Veridia Motors Car Showroom.', rewardCash: 550, rewardRep: 18, progress: s => s.equipped.vehicle ? 1 : 0, target: 1, unit: '' },
+      { id: 'q6', title: 'Family & Townhouse Life', desc: 'Get married (80% Affinity + upgraded home) & welcome a child!', rewardCash: 1200, rewardRep: 30, progress: s => (s.spouseId && (s.children || []).length > 0) ? 1 : 0, target: 1, unit: '' },
+      { id: 'q7', title: 'Sovereign of New Veridia', desc: 'Own the Hilltop Mansion or Sky-Palace and hold £15,000.', rewardCash: 5000, rewardRep: 100, progress: s => ((s.homeId === 'home_mansion' || s.homeId === 'home_palace') && s.cash >= 15000) ? 1 : 0, target: 1, unit: '' }
     ];
 
     const ITEMS_DB = {
@@ -858,13 +791,11 @@
       tailored_coat: { id: 'tailored_coat', name: 'Midnight Trench Coat', type: 'gear', rarity: 'rare', icon: '🧥', price: 320, stat: { charm: 3, street: 2 }, desc: '+3 Charm, +2 Street Smarts. Commands respect downtown.' },
       holo_watch: { id: 'holo_watch', name: 'Chrono-Vibe Watch', type: 'gear', rarity: 'legendary', icon: '⌚', price: 950, stat: { charm: 3, intellect: 3, luck: 2 }, desc: '+3 Charm, +3 Intellect, +2 Luck. A status icon.' },
 
-      // Consumables
       street_ramen: { id: 'street_ramen', name: 'Spicy Midnight Ramen', type: 'consumable', rarity: 'common', icon: '🍜', price: 14, energy: 25, mood: 10, desc: 'Restores +25 Energy & +10 Mood.' },
       double_espresso: { id: 'double_espresso', name: 'Veridia Double Shot', type: 'consumable', rarity: 'common', icon: '🥤', price: 18, energy: 35, mood: 4, desc: 'Restores +35 Energy & +4 Mood.' },
       neon_tonic: { id: 'neon_tonic', name: 'Synth-Berry Elixir', type: 'consumable', rarity: 'uncommon', icon: '🧪', price: 45, energy: 55, mood: 20, desc: 'Restores +55 Energy & +20 Mood.' },
       mystery_box: { id: 'mystery_box', name: 'Unclaimed Courier Box', type: 'mystery', rarity: 'rare', icon: '📦', price: 110, desc: 'Contains random cash, rare gear, or a collectible relic!' },
 
-      // Authentic Makes & Models Garage Lineup (8 Cars with Custom Pixel-Art Car Illustrations)
       car_civic: { id: 'car_civic', name: '1998 Honda Civic EK9 Type R', make: 'Honda', model: 'Civic EK9', carStyle: 'hatch', carColor: '#f8fafc', accentColor: '#ef4444', type: 'vehicle', rarity: 'common', icon: '🚗', price: 320, stat: { hustle: 2 }, desc: 'Championship White hot-hatch. Free fast city travel & +2 Hustle.' },
       car_golf: { id: 'car_golf', name: '2016 Volkswagen Golf GTI', make: 'Volkswagen', model: 'Golf GTI', carStyle: 'hatch', carColor: '#38bdf8', accentColor: '#f43f5e', type: 'vehicle', rarity: 'uncommon', icon: '🚙', price: 680, stat: { hustle: 2, street: 2 }, desc: 'Turbocharged daily icon. +2 Hustle, +2 Street Smarts.' },
       car_bmw_m3: { id: 'car_bmw_m3', name: '2004 BMW M3 E46', make: 'BMW', model: 'M3 E46', carStyle: 'coupe', carColor: '#94a3b8', accentColor: '#22d3ee', type: 'vehicle', rarity: 'rare', icon: '🚘', price: 1350, stat: { charm: 3, street: 2 }, desc: 'Naturally aspirated inline-6 legend. +3 Charm, +2 Street Smarts.' },
@@ -874,7 +805,6 @@
       car_g63: { id: 'car_g63', name: '2024 Mercedes-AMG G63', make: 'Mercedes-AMG', model: 'G63 V8 Biturbo', carStyle: 'suv', carColor: '#1e293b', accentColor: '#fbbf24', type: 'vehicle', rarity: 'legendary', icon: '🚙', price: 6500, stat: { charm: 6, street: 3, luck: 2 }, desc: 'Matte-black VIP luxury G-Wagon. +6 Charm, +3 Street, +2 Luck.' },
       car_aventador: { id: 'car_aventador', name: '2022 Lamborghini Aventador SVJ', make: 'Lamborghini', model: 'Aventador SVJ', carStyle: 'hyper', carColor: '#facc15', accentColor: '#f43f5e', type: 'vehicle', rarity: 'legendary', icon: '🏎️', price: 9500, stat: { charm: 8, hustle: 5, luck: 3 }, desc: 'V12 scissor-door flagship exotic. +8 Charm, +5 Hustle, +3 Luck.' },
 
-      // Collectibles (3 Sets of 3)
       relic_cassette: { id: 'relic_cassette', name: 'Chrome Demo Tape', type: 'collectible', set: 'Vinyl & Tape Classics', rarity: 'uncommon', icon: '📼', price: 140, desc: 'Unreleased 1994 Veridia underground beat tape.' },
       relic_vinyl: { id: 'relic_vinyl', name: 'Holographic LP Record', type: 'collectible', set: 'Vinyl & Tape Classics', rarity: 'rare', icon: '💿', price: 310, desc: 'Shimmering translucent pressing that glows under UV light.' },
       relic_synth: { id: 'relic_synth', name: 'Mini Pocket Drum-Box', type: 'collectible', set: 'Vinyl & Tape Classics', rarity: 'legendary', icon: '🎹', price: 680, desc: 'Signed by Veridia’s first pirate radio DJ.' },
@@ -954,11 +884,13 @@
         district: 'Helios Towers',
         icon: '🏢',
         unlocked: true,
-        desc: 'Glass skyscrapers, espresso bars, and high-stakes venture deals.',
+        desc: 'Glass skyscrapers, corporate offices, stock exchange, and venture deals.',
         actions: [
-          { id: 'venture_board', name: 'Manage City Businesses & Careers', desc: 'Buy passive businesses and claim career promotions.', time: 0, energy: 0, type: 'business' },
-          { id: 'freelance_sprint', name: 'Data & Pitch Consulting (3h)', desc: 'Analyze deck metrics for stressed startup founders.', time: 3, energy: -26, cash: [65, 110], xp: 38, skill: 'intellect', eventChance: 0.4 },
-          { id: 'rooftop_mixer', name: 'Executive Espresso Mixer (2h)', desc: 'Rub shoulders with angel investors and climb the social ladder.', time: 2, energy: -18, cash: [-15, 30], rep: 5, xp: 34, skill: 'charm', eventChance: 0.5 }
+          { id: 'career_shift', name: 'Work Regular Career Shift (4h)', desc: 'Clock in at your hired career role for steady salary & promotion XP.', time: 4, energy: -24, type: 'career_shift' },
+          { id: 'open_careers', name: 'Career & Job Application Board', desc: 'Apply for higher-paying full-time careers across New Veridia.', time: 0, energy: 0, type: 'career_board' },
+          { id: 'open_market_exchange', name: 'Veridia Stock & Crypto Exchange', desc: 'Trade live fluctuating city stocks & tokens to multiply your capital.', time: 0, energy: 0, type: 'stock_market' },
+          { id: 'venture_board', name: 'Manage City Businesses', desc: 'Buy passive businesses that pay daily dividends.', time: 0, energy: 0, type: 'business' },
+          { id: 'freelance_sprint', name: 'Data & Pitch Consulting (3h)', desc: 'Analyze deck metrics for stressed startup founders.', time: 3, energy: -28, cash: [52, 88], xp: 36, skill: 'intellect', eventChance: 0.45 }
         ]
       },
       {
@@ -1198,7 +1130,7 @@
       { id: 'collector_3', name: 'Curio Hunter', desc: 'Own 3 or more Collectibles.', icon: '🔮', check: s => s.inventory.filter(id => ITEMS_DB[id]?.type === 'collectible').length >= 3 },
       { id: 'business_owner', name: 'Passive Income', desc: 'Own your first city business.', icon: '🏢', check: s => s.businesses.length >= 1 },
       { id: 'home_upgraded', name: 'Moving Up', desc: 'Move out of Rented Bedroom #4B.', icon: '🌆', check: s => s.homeId !== 'home_room' },
-      { id: 'mansion_owner', name: 'Lord of Veridia', desc: 'Own the Veridia Hilltop Mansion.', icon: '🏰', check: s => s.homeId === 'home_mansion' },
+      { id: 'family_started', name: 'Family Legacy', desc: 'Get married and welcome a child.', icon: '👨‍👩‍👧', check: s => Boolean(s.spouseId && (s.children || []).length > 0) },
       { id: 'vehicle_owner', name: 'Wheels on Neon', desc: 'Acquire any vehicle.', icon: '🚗', check: s => Boolean(s.equipped.vehicle) }
     ];
 
@@ -1213,12 +1145,15 @@
       avatarId: 0,
       archetype: 'streetwise',
       homeId: 'home_room',
-      careerId: 'career_gig',
+      careerId: 'career_unemployed',
       activeCityEventId: 'tech_boom',
       claimedMilestones: [],
       partnerId: null,
       spouseId: null,
       children: [],
+      marketPrices: { helios_tech: 120, neon_energy: 65, veridia_coin: 40, pier9_freight: 90 },
+      marketPrevPrices: { helios_tech: 120, neon_energy: 65, veridia_coin: 40, pier9_freight: 90 },
+      portfolio: { helios_tech: 0, neon_energy: 0, veridia_coin: 0, pier9_freight: 0 },
       legacy: 0,
       day: 1,
       hour: 9,
@@ -1258,7 +1193,7 @@
       dailyShop: [],
       shopDay: 0,
       activityLog: [
-        { time: 'Day 1 • 09:00', text: 'Arrived in New Veridia with £100 and a dream.' }
+        { time: 'Day 1 • 09:00', text: 'Arrived in New Veridia (v2.6) with £100 and a dream.' }
       ]
     });
 
@@ -1294,9 +1229,7 @@
     }
 
     function getCurrentCareer() {
-      // Automatically return highest unlocked career or chosen career
-      const unlocked = CAREERS_LIST.filter(c => gameState.level >= c.reqLevel && gameState.rep >= c.reqRep);
-      return unlocked[unlocked.length - 1] || CAREERS_LIST[0];
+      return CAREERS_LIST.find(c => c.id === gameState.careerId) || CAREERS_LIST[0];
     }
 
     function getActiveCityEvent() {
@@ -1376,7 +1309,6 @@
       gameState.shopDay = gameState.day;
     }
 
-    // Custom Pixel-Art Car Illustration Renderer (Side-profile SVG for each real car)
     function renderCarSvg(carItem, width = 76, height = 38) {
       if (!carItem || !carItem.carStyle) {
         return `<div class="text-2xl">👟</div>`;
@@ -1386,7 +1318,6 @@
       const style = carItem.carStyle;
 
       if (style === 'suv') {
-        // Mercedes-AMG G63 boxy silhouette
         return `
           <svg width="${width}" height="${height}" viewBox="0 0 48 24" shape-rendering="crispEdges">
             <rect x="6" y="5" width="28" height="12" fill="${body}"/>
@@ -1404,7 +1335,6 @@
           </svg>
         `;
       } else if (style === 'hatch') {
-        // Honda Civic EK9 / VW Golf GTI hot hatch
         return `
           <svg width="${width}" height="${height}" viewBox="0 0 48 24" shape-rendering="crispEdges">
             <rect x="7" y="7" width="24" height="10" fill="${body}"/>
@@ -1421,7 +1351,6 @@
           </svg>
         `;
       } else if (style === 'muscle') {
-        // 1969 Ford Mustang Boss 429 fastback
         return `
           <svg width="${width}" height="${height}" viewBox="0 0 48 24" shape-rendering="crispEdges">
             <rect x="4" y="11" width="40" height="6" fill="${body}"/>
@@ -1437,7 +1366,6 @@
           </svg>
         `;
       } else if (style === 'super' || style === 'hyper') {
-        // Porsche 911 GT3 RS / Lamborghini Aventador SVJ aerodynamic wedge + rear wing
         return `
           <svg width="${width}" height="${height}" viewBox="0 0 48 24" shape-rendering="crispEdges">
             <rect x="4" y="7" width="2" height="5" fill="${trim}"/>
@@ -1453,7 +1381,6 @@
           </svg>
         `;
       } else {
-        // BMW M3 E46 / Nissan Skyline GT-R R34 performance coupe
         return `
           <svg width="${width}" height="${height}" viewBox="0 0 48 24" shape-rendering="crispEdges">
             <rect x="5" y="7" width="3" height="4" fill="${trim}"/>
@@ -1526,13 +1453,40 @@
       return newlyUnlocked;
     }
 
+    function fluctuateMarketPrices() {
+      if (!gameState.marketPrices) {
+        gameState.marketPrices = { helios_tech: 120, neon_energy: 65, veridia_coin: 40, pier9_freight: 90 };
+      }
+      if (!gameState.marketPrevPrices) {
+        gameState.marketPrevPrices = { ...gameState.marketPrices };
+      }
+      MARKET_ASSETS.forEach(asset => {
+        const cur = gameState.marketPrices[asset.id] || asset.basePrice;
+        gameState.marketPrevPrices[asset.id] = cur;
+        const swing = asset.id === 'veridia_coin' ? 0.28 : 0.14;
+        const delta = 1 + (Math.random() * 2 - 1) * swing;
+        const next = Math.max(12, Math.round(cur * delta));
+        gameState.marketPrices[asset.id] = next;
+      });
+    }
+
     function advanceTime(hours) {
       if (hours <= 0) return;
+      const prevBlock = Math.floor(gameState.hour / 6);
       gameState.hour += hours;
       while (gameState.hour >= 24) {
         gameState.hour -= 24;
         onNewDay();
       }
+      const newBlock = Math.floor(gameState.hour / 6);
+
+      fluctuateMarketPrices();
+      if (prevBlock !== newBlock) {
+        const nextEv = CITY_EVENTS[Math.floor(Math.random() * CITY_EVENTS.length)];
+        gameState.activeCityEventId = nextEv.id;
+        addLog(`LIVE UPDATE: ${nextEv.headline} (${nextEv.badge})`);
+      }
+
       if (Math.random() < 0.25) {
         const weathers = ['Clear', 'Drizzle', 'Neon Fog', 'Downpour'];
         gameState.weather = weathers[Math.floor(Math.random() * weathers.length)];
@@ -1544,11 +1498,9 @@
       gameState.day += 1;
       refreshDailyShop(true);
 
-      // Rotate live city event each new day
       const nextEv = CITY_EVENTS[Math.floor(Math.random() * CITY_EVENTS.length)];
       gameState.activeCityEventId = nextEv.id;
 
-      // Daily passive business + home + upgrade payouts
       let dailyGain = 0;
       gameState.businesses.forEach(bId => {
         const biz = BUSINESSES.find(b => b.id === bId);
@@ -1560,16 +1512,20 @@
       }
 
       const home = getCurrentHome();
+      const upkeep = home.dailyUpkeep || 18;
+      const netDaily = dailyGain - upkeep;
+
       let repGain = home.dailyRep || 0;
       if (gameState.upgrades.includes('sky_loft')) repGain += 3;
       if (repGain > 0) gameState.rep += repGain;
 
-      if (dailyGain > 0) {
-        gameState.cash += dailyGain;
-        spawnToast(`+£${dailyGain} Daily Income`, 'text-emerald-300');
-        addLog(`Day ${gameState.day}: Collected £${dailyGain} passive income & +${repGain} Rep.`);
+      gameState.cash = Math.max(0, gameState.cash + netDaily);
+      if (netDaily >= 0) {
+        spawnToast(`+£${netDaily} Net Daily (after £${upkeep} rent)`, 'text-emerald-300');
+        addLog(`Day ${gameState.day}: Earned £${dailyGain} income minus £${upkeep} upkeep (+£${netDaily} net).`);
       } else {
-        addLog(`Day ${gameState.day}: ${nextEv.headline}`);
+        spawnToast(`-£${Math.abs(netDaily)} Daily Rent/Upkeep`, 'text-rose-300');
+        addLog(`Day ${gameState.day}: Paid £${upkeep} rent/upkeep (income £${dailyGain}).`);
       }
     }
 
@@ -1592,7 +1548,6 @@
     /**
      * ============================================================================
      * PROCEDURAL SVG PORTRAITS & DYNAMIC LIFESTYLE / SKYLINE CANVAS
-     * Visually reflects your current Home, Vehicle, Time of Day & Weather!
      * ============================================================================
      */
     function renderNpcSvg(npc, size = 48) {
@@ -1670,7 +1625,6 @@
         const h = this.canvas.height;
         const hour = gameState.hour;
 
-        // Sky gradient based on hour
         const grad = ctx.createLinearGradient(0, 0, 0, h);
         if (hour >= 6 && hour < 12) {
           grad.addColorStop(0, '#1e3a5f');
@@ -1688,7 +1642,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // Stars / Moon at night
         if (hour >= 19 || hour < 6) {
           ctx.fillStyle = 'rgba(255,255,255,0.65)';
           for (let s = 0; s < 18; s++) {
@@ -1704,7 +1657,6 @@
           ctx.fill();
         }
 
-        // Skyline buildings
         this.buildings.forEach((b, idx) => {
           const bx = (b.x * (w / 440));
           const by = h - b.h;
@@ -1725,29 +1677,26 @@
           }
         });
 
-        // Draw Player's Current Home Silhouette on the right skyline!
+        // Player's Current Home Silhouette on the right skyline
         const homeX = w - 95;
-        if (gameState.homeId === 'home_mansion') {
-          // Grand Hilltop Mansion with neon gold pillars
+        if (gameState.homeId === 'home_mansion' || gameState.homeId === 'home_palace') {
           ctx.fillStyle = '#1e1b4b';
           ctx.fillRect(homeX - 18, h - 46, 68, 34);
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = gameState.homeId === 'home_palace' ? '#f43f5e' : '#fbbf24';
           ctx.fillRect(homeX - 20, h - 48, 72, 3);
           ctx.fillRect(homeX + 4, h - 55, 24, 7);
           ctx.fillStyle = '#fef08a';
           for (let wx = homeX - 10; wx < homeX + 42; wx += 10) {
             ctx.fillRect(wx, h - 38, 6, 8);
           }
-        } else if (gameState.homeId === 'home_penthouse') {
-          // Tall Glass Penthouse Spire
+        } else if (gameState.homeId === 'home_penthouse' || gameState.homeId === 'home_townhouse') {
           ctx.fillStyle = '#17153b';
           ctx.fillRect(homeX, h - 68, 38, 56);
           ctx.fillStyle = '#a855f7';
           ctx.fillRect(homeX - 2, h - 70, 42, 3);
           ctx.fillStyle = '#38bdf8';
           ctx.fillRect(homeX + 4, h - 62, 30, 12);
-        } else if (gameState.homeId === 'home_studio') {
-          // Brick Canal Studio
+        } else if (gameState.homeId === 'home_studio' || gameState.homeId === 'home_loft' || gameState.homeId === 'home_basement') {
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(homeX + 4, h - 42, 32, 30);
           ctx.fillStyle = '#22d3ee';
@@ -1755,7 +1704,7 @@
           ctx.fillRect(homeX + 10, h - 35, 8, 8);
         }
 
-        // Draw Player's Equipped Vehicle cruising along the foreground street!
+        // Foreground street & equipped vehicle sprite
         const roadY = h - 13;
         ctx.fillStyle = '#090d1a';
         ctx.fillRect(0, roadY, w, 13);
@@ -1784,7 +1733,6 @@
             ctx.fillStyle = trimCol;
             ctx.fillRect(vx, roadY - 3, 22, 1);
           }
-          // Headlight beam & wheels
           ctx.fillStyle = '#fef08a';
           ctx.fillRect(vx + 22, roadY - 4, 3, 2);
           ctx.fillStyle = '#0f172a';
@@ -1839,6 +1787,20 @@
       if (act.type === 'business') {
         sfx.click();
         openBusinessModal();
+        return;
+      }
+      if (act.type === 'career_board') {
+        sfx.click();
+        openCareerModal();
+        return;
+      }
+      if (act.type === 'career_shift') {
+        workCareerShift();
+        return;
+      }
+      if (act.type === 'stock_market') {
+        sfx.click();
+        openStockMarketModal();
         return;
       }
       if (act.type === 'minigame_dice') {
@@ -1948,56 +1910,48 @@
 
     function triggerRandomEvent() {
       const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
-      const stats = getEffectiveStats();
       sfx.eventPopup();
 
       const modal = document.getElementById('event-modal');
-      document.getElementById('event-rarity-pill').textContent = `${ev.rarity} Event`;
+      document.getElementById('event-rarity-pill').textContent = `${ev.rarity} Encounter`;
       document.getElementById('event-title').textContent = ev.title;
       document.getElementById('event-desc').textContent = ev.desc;
-      document.getElementById('event-svg-holder').innerHTML = `<div class="text-6xl drop-shadow-lg">${ev.icon}</div>`;
+      document.getElementById('event-svg-holder').innerHTML = `<div class="text-6xl">${ev.icon}</div>`;
 
+      const stats = getEffectiveStats();
       const choicesEl = document.getElementById('event-choices');
-      choicesEl.innerHTML = '';
-
-      ev.choices.forEach((choice) => {
-        const skillVal = stats[choice.skill] || 1;
-        const chance = Math.min(0.98, Math.max(0.15, choice.baseChance + (skillVal - 1) * 0.06 + (stats.luck - 1) * 0.02));
-        const pct = Math.round(chance * 100);
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn-game w-full text-left p-3 rounded-2xl bg-[#1b2238] hover:bg-[#242d4a] border border-slate-700/80 transition flex items-center justify-between gap-2';
-        btn.innerHTML = `
-          <span class="text-xs font-semibold text-white leading-snug">${choice.label}</span>
-          <span class="shrink-0 px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono-num text-[10px] font-bold border border-cyan-500/30">
-            ${choice.skill.toUpperCase()} ${pct}%
-          </span>
+      choicesEl.innerHTML = ev.choices.map((ch, idx) => {
+        const skillVal = stats[ch.skill] || 1;
+        const odds = Math.min(95, Math.round((ch.baseChance + skillVal * 0.04) * 100));
+        return `
+          <button type="button" onclick="resolveEventChoice('${ev.id}', ${idx})"
+            class="btn-game w-full text-left p-3 rounded-2xl bg-[#1a2238] hover:bg-[#232d4a] border border-slate-700/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white leading-snug">${ch.label}</span>
+            <span class="shrink-0 px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono-num text-[10px] font-bold">
+              ${odds}% (${ch.skill.toUpperCase()})
+            </span>
+          </button>
         `;
-        btn.onclick = () => resolveEventChoice(ev, choice, chance);
-        choicesEl.appendChild(btn);
-      });
+      }).join('');
 
       modal.classList.remove('hidden');
     }
 
-    function resolveEventChoice(ev, choice, chance) {
-      const success = Math.random() <= chance;
-      const outcome = success ? choice.success : choice.fail;
+    function resolveEventChoice(eventId, choiceIdx) {
+      const ev = RANDOM_EVENTS.find(e => e.id === eventId);
+      const ch = ev?.choices[choiceIdx];
+      if (!ch) return;
+
+      const stats = getEffectiveStats();
+      const skillVal = stats[ch.skill] || 1;
+      const odds = Math.min(0.95, ch.baseChance + skillVal * 0.04);
+      const success = Math.random() < odds;
+      const outcome = success ? ch.success : ch.fail;
 
       if (outcome.cash) {
         gameState.cash = Math.max(0, gameState.cash + outcome.cash);
-        if (outcome.cash > 0) {
-          sfx.coin();
-          spawnToast(`+£${outcome.cash}`, 'text-emerald-300');
-        } else {
-          sfx.fail();
-          spawnToast(`-£${Math.abs(outcome.cash)}`, 'text-rose-300');
-        }
-      } else {
-        success ? sfx.itemFound(false) : sfx.fail();
+        if (outcome.cash > 0) sfx.coin();
       }
-
       if (outcome.rep) gameState.rep = Math.max(0, gameState.rep + outcome.rep);
       if (outcome.mood) gameState.mood = Math.max(0, Math.min(100, gameState.mood + outcome.mood));
       if (outcome.energy) gameState.energy = Math.max(0, Math.min(gameState.maxEnergy, gameState.energy + outcome.energy));
@@ -2006,31 +1960,21 @@
         gameState.inventory.push(outcome.item);
         sfx.itemFound(true);
       }
+      if (!success && !outcome.cash) sfx.fail();
 
       addLog(`${ev.title}: ${outcome.text}`);
+      spawnToast(success ? '✨ Event Success!' : '⚠️ Unexpected Twist!', success ? 'text-emerald-300' : 'text-amber-300');
+
+      document.getElementById('event-modal').classList.add('hidden');
       checkAchievements();
       saveState();
       renderAll();
-
-      document.getElementById('event-title').textContent = success ? '✨ Outcome: Success!' : '⚠️ Outcome: Setback';
-      document.getElementById('event-desc').textContent = outcome.text;
-      document.getElementById('event-choices').innerHTML = `
-        <button type="button" onclick="document.getElementById('event-modal').classList.add('hidden')"
-          class="btn-game w-full py-3 rounded-2xl bg-cyan-500 text-slate-950 font-display font-bold text-sm">
-          CONTINUE
-        </button>
-      `;
     }
 
-    /**
-     * ============================================================================
-     * INTERACTIVE MODALS (Identity Editor, Shop, Businesses, Dice, NPCs)
-     * ============================================================================
-     */
-    function openCustomModal(html) {
-      const box = document.getElementById('custom-modal-box');
-      box.innerHTML = html;
-      document.getElementById('custom-modal').classList.remove('hidden');
+    function openCustomModal(innerHtml) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('custom-modal-box').innerHTML = innerHtml;
+      modal.classList.remove('hidden');
     }
 
     function closeCustomModal() {
@@ -2038,15 +1982,161 @@
       document.getElementById('custom-modal').classList.add('hidden');
     }
 
-    // Identity & Look Customizer Modal (Accessible anytime from top-left header!)
+    function openCityEventDetails() {
+      sfx.click();
+      const ev = getActiveCityEvent();
+      const nextPeriodHour = (Math.floor(gameState.hour / 6) + 1) * 6;
+      const hoursLeft = Math.max(1, nextPeriodHour - gameState.hour);
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <button type="button" onclick="closeCustomModal()" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
+            ← Back
+          </button>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono-num text-[10px] font-bold">LIVE BROADCAST</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-cyan-950/60 via-[#151c30] to-purple-950/60 border border-cyan-500/40 mb-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">${ev.badge}</span>
+            <span class="text-[10px] font-mono-num text-slate-300">Updates in ~${hoursLeft}h</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white mt-1">${ev.headline}</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">${ev.desc}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          ${ev.district && ev.district !== 'all' ? `
+            <button type="button" onclick="closeCustomModal(); travelTo('${ev.district}');"
+              class="btn-game py-2.5 px-3 rounded-xl bg-cyan-500 text-slate-950 font-display font-bold text-xs">
+              🚀 Go to District
+            </button>
+          ` : `
+            <button type="button" onclick="closeCustomModal(); openStockMarketModal();"
+              class="btn-game py-2.5 px-3 rounded-xl bg-emerald-500 text-slate-950 font-display font-bold text-xs">
+              📈 Trade Markets
+            </button>
+          `}
+          <button type="button" onclick="scanForNewCityEvent()"
+            class="btn-game py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-bold text-xs">
+            📡 Refresh News (£15)
+          </button>
+        </div>
+      `);
+    }
+
+    function scanForNewCityEvent() {
+      if (gameState.cash < 15) {
+        sfx.fail();
+        spawnToast('Need £15 for broker intel!', 'text-rose-400');
+        return;
+      }
+      gameState.cash -= 15;
+      const others = CITY_EVENTS.filter(e => e.id !== gameState.activeCityEventId);
+      const next = others[Math.floor(Math.random() * others.length)];
+      gameState.activeCityEventId = next.id;
+      fluctuateMarketPrices();
+      sfx.coin();
+      spawnToast(`📡 ${next.badge}!`, 'text-cyan-300');
+      addLog(`Paid £15 for live city intel: ${next.headline}`);
+      saveState();
+      renderAll();
+      openCityEventDetails();
+    }
+
+    function openStockMarketModal() {
+      const prices = gameState.marketPrices || { helios_tech: 120, neon_energy: 65, veridia_coin: 40, pier9_freight: 90 };
+      const prevs = gameState.marketPrevPrices || prices;
+      const port = gameState.portfolio || { helios_tech: 0, neon_energy: 0, veridia_coin: 0, pier9_freight: 0 };
+
+      const rows = MARKET_ASSETS.map(a => {
+        const p = prices[a.id] || a.basePrice;
+        const prev = prevs[a.id] || p;
+        const diff = p - prev;
+        const diffPct = prev > 0 ? Math.round((diff / prev) * 100) : 0;
+        const shares = port[a.id] || 0;
+        const up = diff >= 0;
+
+        return `
+          <div class="p-3 rounded-2xl bg-[#1a2136] border border-slate-700/80">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">${a.icon}</span>
+                <div>
+                  <div class="text-xs font-bold text-white">${a.name} <span class="font-mono-num text-[10px] text-cyan-300">(${a.ticker})</span></div>
+                  <div class="text-[10px] text-slate-400">Owned: <strong class="text-white">${shares}</strong> (£${(shares * p).toLocaleString()})</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono-num text-sm font-bold text-white">£${p}</div>
+                <div class="font-mono-num text-[10px] font-bold ${up ? 'text-emerald-400' : 'text-rose-400'}">
+                  ${up ? '▲' : '▼'} ${Math.abs(diffPct)}%
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-slate-800">
+              <button type="button" ${gameState.cash < p ? 'disabled' : ''} onclick="tradeMarketAsset('${a.id}', 1)"
+                class="btn-game py-1.5 rounded-xl font-mono-num text-xs font-bold ${gameState.cash >= p ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                BUY 1 (£${p})
+              </button>
+              <button type="button" ${shares <= 0 ? 'disabled' : ''} onclick="tradeMarketAsset('${a.id}', -1)"
+                class="btn-game py-1.5 rounded-xl font-mono-num text-xs font-bold ${shares > 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                SELL 1 (+£${p})
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <button type="button" onclick="closeCustomModal()" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
+            ← Back
+          </button>
+          <div class="text-center">
+            <h3 class="font-display font-bold text-base text-white">Veridia Exchange</h3>
+            <p class="text-[10px] text-emerald-400 font-mono-num font-bold">Cash: £${gameState.cash.toLocaleString()}</p>
+          </div>
+          <div class="w-12"></div>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-2.5">Prices shift every time you work, travel, or advance hours. Buy low, sell high!</p>
+        <div class="space-y-2.5">${rows}</div>
+      `);
+    }
+
+    function tradeMarketAsset(assetId, delta) {
+      if (!gameState.portfolio) gameState.portfolio = { helios_tech: 0, neon_energy: 0, veridia_coin: 0, pier9_freight: 0 };
+      const price = (gameState.marketPrices && gameState.marketPrices[assetId]) || 50;
+      if (delta > 0) {
+        if (gameState.cash < price) return;
+        gameState.cash -= price;
+        gameState.portfolio[assetId] = (gameState.portfolio[assetId] || 0) + 1;
+        sfx.click();
+        spawnToast(`Bought 1 share (-£${price})`, 'text-cyan-300');
+      } else {
+        if ((gameState.portfolio[assetId] || 0) <= 0) return;
+        gameState.portfolio[assetId] -= 1;
+        gameState.cash += price;
+        sfx.coin();
+        spawnToast(`Sold 1 share (+£${price})`, 'text-emerald-300');
+      }
+      checkAchievements();
+      saveState();
+      renderAll();
+      openStockMarketModal();
+    }
+
     function openIdentityModal() {
       sfx.click();
-      const career = getCurrentCareer();
       const home = getCurrentHome();
-      const avatarsHtml = AVATAR_STYLES.map(av => `
-        <button type="button" onclick="selectAvatarInEditor(${av.id})"
-          class="btn-game p-1.5 rounded-xl border flex flex-col items-center ${gameState.avatarId === av.id ? 'bg-cyan-500/20 border-cyan-400' : 'bg-[#1a2136] border-slate-800'}">
-          ${renderPlayerSvg(av.id, 38)}
+      const career = getCurrentCareer();
+      const vehicle = gameState.equipped.vehicle ? ITEMS_DB[gameState.equipped.vehicle] : null;
+      const partner = NPCS.find(n => n.id === (gameState.spouseId || gameState.partnerId));
+
+      const avatarChoices = AVATAR_STYLES.map(av => `
+        <button type="button" onclick="gameState.avatarId=${av.id}; sfx.click(); openIdentityModal();"
+          class="btn-game p-1.5 rounded-xl border flex flex-col items-center ${gameState.avatarId === av.id ? 'bg-cyan-500/20 border-cyan-400' : 'bg-[#0e1322] border-slate-800'}">
+          ${renderPlayerSvg(av.id, 32)}
           <span class="text-[9px] text-slate-300 mt-1 truncate w-full text-center">${av.label.split(' ')[0]}</span>
         </button>
       `).join('');
@@ -2066,54 +2156,207 @@
             <div class="flex gap-2">
               <input id="edit-name-input" type="text" maxlength="18" value="${gameState.name}"
                 class="flex-1 bg-[#0e1322] border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-cyan-400" />
-              <button type="button" onclick="saveEditedName()" class="btn-game px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">
+              <button type="button" onclick="saveIdentityChanges()"
+                class="btn-game px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-display font-bold text-xs">
                 Save
               </button>
             </div>
           </div>
 
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Choose Portrait</label>
-            <div class="grid grid-cols-4 gap-2">${avatarsHtml}</div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Select Portrait</label>
+            <div class="grid grid-cols-4 gap-2">${avatarChoices}</div>
           </div>
 
-          <div class="p-3 rounded-2xl bg-[#101526] border border-slate-800 space-y-1.5 text-xs">
-            <div class="flex justify-between">
-              <span class="text-slate-400">Active Career:</span>
-              <span class="font-bold text-cyan-300">${career.icon} ${career.name}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Current Home:</span>
-              <span class="font-bold text-amber-300">${home.icon} ${home.name}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Daily Passive Pay:</span>
-              <span class="font-mono-num font-bold text-emerald-400">£${getDailyPassiveTotal()}/day</span>
-            </div>
+          <div class="p-3 rounded-2xl bg-[#0e1322] border border-slate-800 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-400">Current Home:</span><span class="font-bold text-white">${home.icon} ${home.name}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Vehicle:</span><span class="font-bold text-white">${vehicle ? `${vehicle.icon} ${vehicle.name}` : '👟 On Foot'}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Career:</span><span class="font-bold text-cyan-300">${career.icon} ${career.name}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Family:</span><span class="font-bold text-pink-300">${partner ? `${partner.name} (${(gameState.children || []).length} kids)` : 'Single'}</span></div>
           </div>
         </div>
       `);
     }
 
-    function selectAvatarInEditor(id) {
-      sfx.click();
-      gameState.avatarId = id;
+    function saveIdentityChanges() {
+      const inp = document.getElementById('edit-name-input');
+      if (inp) {
+        const val = inp.value.trim();
+        if (val) gameState.name = val;
+      }
+      sfx.coin();
+      spawnToast(`Updated profile for ${gameState.name}!`, 'text-cyan-300');
       saveState();
       renderAll();
-      openIdentityModal();
+      closeCustomModal();
     }
 
-    function saveEditedName() {
-      const inp = document.getElementById('edit-name-input');
-      if (!inp) return;
-      const val = inp.value.trim();
-      if (val) {
-        gameState.name = val;
+    function openBusinessModal() {
+      const bizHtml = BUSINESSES.map(b => {
+        const owned = gameState.businesses.includes(b.id);
+        const meetsRep = gameState.rep >= b.reqRep;
+        const canAfford = gameState.cash >= b.cost && meetsRep && !owned;
+        return `
+          <div class="p-3 rounded-2xl bg-[#1a2136] border ${owned ? 'border-emerald-500/50' : 'border-slate-700/80'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${b.icon}</span>
+                <div>
+                  <div class="text-xs font-bold text-white">${b.name}</div>
+                  <div class="text-[10px] text-emerald-400 font-mono-num font-bold">+£${b.dailyIncome} / day</div>
+                </div>
+              </div>
+              <button type="button" ${!canAfford ? 'disabled' : ''} onclick="buyBusiness('${b.id}')"
+                class="btn-game px-3 py-1.5 rounded-xl font-mono-num text-xs font-bold ${owned ? 'bg-emerald-500/20 text-emerald-300' : canAfford ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                ${owned ? 'OWNED' : `£${b.cost.toLocaleString()}`}
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">${b.desc}</p>
+            ${!owned && !meetsRep ? `<div class="text-[10px] text-amber-300 mt-1 font-semibold">Requires ${b.reqRep} Reputation (Current: ${gameState.rep})</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <button type="button" onclick="closeCustomModal()" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
+            ← Back
+          </button>
+          <div class="text-center">
+            <h3 class="font-display font-bold text-base text-white">Veridia Ventures</h3>
+            <p class="text-[10px] text-slate-400">Daily dividends paid each morning</p>
+          </div>
+          <div class="w-12"></div>
+        </div>
+        <div class="space-y-2.5">${bizHtml}</div>
+      `);
+    }
+
+    function buyBusiness(id) {
+      const biz = BUSINESSES.find(b => b.id === id);
+      if (!biz || gameState.businesses.includes(id) || gameState.cash < biz.cost || gameState.rep < biz.reqRep) return;
+      gameState.cash -= biz.cost;
+      gameState.businesses.push(id);
+      sfx.levelUp();
+      spawnToast(`Acquired ${biz.name}!`, 'text-emerald-300');
+      addLog(`Invested £${biz.cost.toLocaleString()} in ${biz.name} (+£${biz.dailyIncome}/day).`);
+      checkAchievements();
+      saveState();
+      renderAll();
+      openBusinessModal();
+    }
+
+    function buyHome(homeId) {
+      const home = HOMES_LIST.find(h => h.id === homeId);
+      if (!home || gameState.homeId === homeId) return;
+      if (gameState.cash < home.cost || gameState.rep < home.reqRep) {
+        sfx.fail();
+        spawnToast(`Need £${home.cost.toLocaleString()} & ${home.reqRep} Rep`, 'text-rose-400');
+        return;
+      }
+      gameState.cash -= home.cost;
+      gameState.homeId = homeId;
+      gameState.maxEnergy += home.maxEnergyBonus;
+      gameState.energy = gameState.maxEnergy;
+      gameState.mood = 100;
+      sfx.levelUp();
+      spawnToast(`🏠 Moved into ${home.name}!`, 'text-amber-300');
+      addLog(`Upgraded residence to ${home.name}!`);
+      checkAchievements();
+      saveState();
+      renderAll();
+    }
+
+    function openDiceMiniGame(bet = 25, currentRoll = null, streak = 0) {
+      const roll = currentRoll || (Math.floor(Math.random() * 11) + 2);
+      const potentialWin = Math.round(bet * (1 + streak * 0.65));
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <button type="button" onclick="closeCustomModal()" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
+            ← Back
+          </button>
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-mono-num text-xs font-bold">Streak: ${streak}x</span>
+        </div>
+
+        <div class="text-center mb-2">
+          <h3 class="font-display font-bold text-base text-white">🎲 Neon High-Low</h3>
+          <p class="text-[11px] text-slate-400">Predict if the next 2-dice roll (2–12) is Higher or Lower!</p>
+        </div>
+
+        <div class="bg-[#0e1322] border border-slate-800 rounded-2xl p-5 text-center mb-3">
+          <div class="text-[10px] uppercase tracking-widest text-slate-400">Current Roll</div>
+          <div class="font-mono-num text-5xl font-extrabold text-cyan-300 my-2">${roll}</div>
+          <div class="text-xs text-emerald-400 font-mono-num font-bold">Pot: £${potentialWin}</div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 mb-3 text-xs">
+          <span class="text-slate-400">Wager:</span>
+          <div class="flex gap-1.5">
+            ${[25, 60, 150].map(amt => `
+              <button type="button" ${streak > 0 || gameState.cash < amt ? 'disabled' : ''} onclick="openDiceMiniGame(${amt}, ${roll}, 0)"
+                class="btn-game px-2.5 py-1 rounded-lg font-mono-num font-bold ${bet === amt ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                £${amt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" ${gameState.cash < bet && streak === 0 ? 'disabled' : ''} onclick="playDiceRound('low', ${bet}, ${roll}, ${streak})"
+            class="btn-game py-3 rounded-2xl bg-rose-500/20 border border-rose-500/50 text-rose-200 font-display font-bold text-sm">
+            ↓ LOWER
+          </button>
+          <button type="button" ${gameState.cash < bet && streak === 0 ? 'disabled' : ''} onclick="playDiceRound('high', ${bet}, ${roll}, ${streak})"
+            class="btn-game py-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 font-display font-bold text-sm">
+            ↑ HIGHER
+          </button>
+        </div>
+
+        ${streak > 0 ? `
+          <button type="button" onclick="cashOutDice(${potentialWin})"
+            class="btn-game w-full mt-2.5 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-display font-bold text-xs">
+            💰 CASH OUT £${potentialWin}
+          </button>
+        ` : ''}
+      `);
+    }
+
+    function playDiceRound(guess, bet, prevRoll, streak) {
+      if (streak === 0) {
+        if (gameState.cash < bet) return;
+        gameState.cash -= bet;
+        gameState.energy = Math.max(0, gameState.energy - 8);
+        advanceTime(1);
+      }
+      const nextRoll = Math.floor(Math.random() * 11) + 2;
+      const won = (guess === 'high' && nextRoll > prevRoll) || (guess === 'low' && nextRoll < prevRoll);
+
+      if (won) {
         sfx.coin();
-        spawnToast(`Name updated to ${val}!`, 'text-cyan-300');
+        spawnToast(`Rolled ${nextRoll}! Streak ${streak + 1}x`, 'text-emerald-300');
         saveState();
         renderAll();
+        openDiceMiniGame(bet, nextRoll, streak + 1);
+      } else {
+        sfx.fail();
+        spawnToast(`Rolled ${nextRoll} — House wins!`, 'text-rose-400');
+        addLog(`Lost £${bet} at Neon High-Low Dice (rolled ${nextRoll}).`);
+        saveState();
+        renderAll();
+        closeCustomModal();
       }
+    }
+
+    function cashOutDice(amount) {
+      gameState.cash += amount;
+      grantXP(28);
+      sfx.levelUp();
+      spawnToast(`Cashed out +£${amount}!`, 'text-amber-300');
+      addLog(`Won £${amount} at the Neon High-Low Dice table!`);
+      checkAchievements();
+      saveState();
+      renderAll();
       closeCustomModal();
     }
 
@@ -2262,63 +2505,39 @@
       openShopModal(returnTab);
     }
 
-    function buyShopItem(id, customPrice = null) {
-      const item = ITEMS_DB[id];
-      const cost = customPrice !== null ? customPrice : item?.price;
-      if (!item || gameState.cash < cost) return;
-      gameState.cash -= cost;
+    function openCareerModal() {
+      const stats = getEffectiveStats();
+      const current = getCurrentCareer();
 
-      if (item.type === 'mystery') {
-        sfx.itemFound(true);
-        const mysteryPool = ['relic_vinyl', 'relic_prism', 'relic_synth', 'keycard_velvet', 'keycard_obsidian', 'tailored_coat', 'holo_watch'];
-        const roll = Math.random();
-        if (roll < 0.35) {
-          const prizeCash = 140 + Math.floor(Math.random() * 180);
-          gameState.cash += prizeCash;
-          spawnToast(`📦 Unboxed £${prizeCash}!`, 'text-emerald-300');
-          addLog(`Opened Mystery Box and found £${prizeCash} cash!`);
-        } else {
-          const prizeId = mysteryPool[Math.floor(Math.random() * mysteryPool.length)];
-          gameState.inventory.push(prizeId);
-          spawnToast(`📦 Unboxed ${ITEMS_DB[prizeId].name}!`, 'text-amber-300');
-          addLog(`Opened Mystery Box and discovered ${ITEMS_DB[prizeId].name}!`);
-        }
-      } else {
-        gameState.inventory.push(id);
-        if (item.type === 'vehicle' && !gameState.equipped.vehicle) {
-          gameState.equipped.vehicle = id;
-        }
-        sfx.coin();
-        spawnToast(`Bought ${item.name}`, 'text-cyan-300');
-        addLog(`Purchased ${item.name} for £${cost}.`);
-      }
+      const jobsHtml = CAREERS_LIST.filter(c => c.id !== 'career_unemployed').map(c => {
+        const isCurrent = current.id === c.id;
+        const skillOk = !c.reqSkill || (stats[c.reqSkill] || 1) >= c.reqSkillVal;
+        const levelOk = gameState.level >= c.reqLevel;
+        const repOk = gameState.rep >= c.reqRep;
+        const qualified = skillOk && levelOk && repOk;
 
-      checkAchievements();
-      saveState();
-      renderAll();
-      openShopModal();
-    }
-
-    function openBusinessModal() {
-      const bizHtml = BUSINESSES.map(b => {
-        const owned = gameState.businesses.includes(b.id);
-        const canBuy = !owned && gameState.cash >= b.cost && gameState.rep >= b.reqRep;
         return `
-          <div class="p-3 rounded-2xl bg-[#1a2136] border ${owned ? 'border-emerald-500/50' : 'border-slate-700/80'}">
+          <div class="p-3 rounded-2xl bg-[#1a2136] border ${isCurrent ? 'border-cyan-400' : 'border-slate-700/80'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <span class="text-2xl">${b.icon}</span>
+                <span class="text-2xl">${c.icon}</span>
                 <div>
-                  <div class="text-xs font-bold text-white">${b.name}</div>
-                  <div class="text-[10px] text-emerald-400 font-mono-num font-bold">+£${b.dailyIncome} / day • Req Rep ${b.reqRep}</div>
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-cyan-300">${c.track}</div>
+                  <div class="text-xs font-bold text-white">${c.name}</div>
+                  <div class="text-[10px] text-emerald-400 font-mono-num font-bold">£${c.shiftPay}/shift • +${Math.round((c.payBonus - 1) * 100)}% Gig Pay</div>
                 </div>
               </div>
-              <button type="button" ${!canBuy ? 'disabled' : ''} onclick="buyBusiness('${b.id}')"
-                class="btn-game px-3 py-1.5 rounded-xl font-mono-num text-xs font-bold ${owned ? 'bg-emerald-500/20 text-emerald-300' : canBuy ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
-                ${owned ? 'ACTIVE' : `£${b.cost}`}
+              <button type="button" ${isCurrent || !qualified ? 'disabled' : ''} onclick="applyForCareer('${c.id}')"
+                class="btn-game shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold ${
+                  isCurrent ? 'bg-cyan-500/20 text-cyan-300' : qualified ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'
+                }">
+                ${isCurrent ? 'HIRED' : qualified ? 'APPLY' : 'LOCKED'}
               </button>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1.5">${b.desc}</p>
+            <p class="text-[10px] text-slate-400 mt-1.5">${c.desc}</p>
+            <div class="text-[10px] font-mono-num mt-1 ${qualified ? 'text-slate-400' : 'text-amber-300'}">
+              Req: LV ${c.reqLevel} • Rep ${c.reqRep}${c.reqSkill ? ` • ${c.reqSkill.toUpperCase()} ${c.reqSkillVal}` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -2329,150 +2548,63 @@
             ← Back
           </button>
           <div class="text-center">
-            <h3 class="font-display font-bold text-base text-white">Venture Exchange</h3>
-            <p class="text-[10px] text-slate-400">Pays every morning</p>
+            <h3 class="font-display font-bold text-base text-white">Career & Job Board</h3>
+            <p class="text-[10px] text-cyan-300">Current: ${current.name}</p>
           </div>
           <div class="w-12"></div>
         </div>
-        <div class="space-y-2.5">${bizHtml}</div>
+        ${current.id !== 'career_unemployed' ? `
+          <button type="button" onclick="closeCustomModal(); workCareerShift();"
+            class="btn-game w-full mb-3 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-display font-bold text-xs">
+            💼 Work 4h Shift Now (+£${current.shiftPay})
+          </button>
+        ` : ''}
+        <div class="space-y-2">${jobsHtml}</div>
       `);
     }
 
-    function buyBusiness(id) {
-      const biz = BUSINESSES.find(b => b.id === id);
-      if (!biz || gameState.businesses.includes(id) || gameState.cash < biz.cost || gameState.rep < biz.reqRep) return;
-      gameState.cash -= biz.cost;
-      gameState.businesses.push(id);
+    function applyForCareer(careerId) {
+      const c = CAREERS_LIST.find(x => x.id === careerId);
+      if (!c) return;
+      gameState.careerId = careerId;
       sfx.levelUp();
-      spawnToast(`Acquired ${biz.name}!`, 'text-emerald-300');
-      addLog(`Invested £${biz.cost} in ${biz.name} (+£${biz.dailyIncome}/day).`);
+      spawnToast(`Hired as ${c.name}!`, 'text-cyan-300');
+      addLog(`Accepted full-time position: ${c.name} (£${c.shiftPay}/shift).`);
       checkAchievements();
       saveState();
       renderAll();
-      openBusinessModal();
+      openCareerModal();
     }
 
-    // High-Low Neon Dice Mini-Game
-    let diceState = { bet: 25, currentRoll: 7, pot: 0, streak: 0 };
-
-    function openDiceMiniGame() {
-      diceState = {
-        bet: Math.min(25, Math.max(10, gameState.cash)),
-        currentRoll: Math.floor(Math.random() * 10) + 2,
-        pot: 0,
-        streak: 0
-      };
-      renderDiceModal();
-    }
-
-    function renderDiceModal() {
-      const canPlay = gameState.cash >= 10 || diceState.pot > 0;
-      openCustomModal(`
-        <div class="flex items-center justify-between mb-3">
-          <button type="button" onclick="closeCustomModal()" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
-            ← Back
-          </button>
-          <h3 class="font-display font-bold text-base text-white">🎲 Neon High-Low</h3>
-          <div class="w-12"></div>
-        </div>
-
-        <div class="bg-[#0e1322] border border-cyan-500/30 rounded-2xl p-4 text-center my-2">
-          <div class="text-[10px] uppercase tracking-widest text-slate-400">Current Roll (2–12)</div>
-          <div class="font-display font-bold text-5xl text-cyan-300 my-2">${diceState.currentRoll}</div>
-          <div class="text-xs text-slate-300">
-            Streak: <span class="font-bold text-amber-300">${diceState.streak}x</span> •
-            Pot: <span class="font-mono-num font-bold text-emerald-400">£${diceState.pot}</span>
-          </div>
-        </div>
-
-        ${diceState.pot === 0 ? `
-          <div class="flex items-center justify-between bg-[#1a2136] p-2.5 rounded-xl mb-3 text-xs">
-            <span class="text-slate-300 font-semibold">Wager:</span>
-            <div class="flex gap-1.5">
-              ${[10, 25, 50, 100].map(amt => `
-                <button type="button" ${gameState.cash < amt ? 'disabled' : ''} onclick="diceState.bet=${amt}; sfx.click(); renderDiceModal();"
-                  class="btn-game px-2.5 py-1 rounded-lg font-mono-num font-bold ${diceState.bet === amt ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">
-                  £${amt}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        ` : ''}
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" ${!canPlay ? 'disabled' : ''} onclick="playDiceRound('lower')"
-            class="btn-game py-3 rounded-2xl bg-rose-500/20 border border-rose-500/50 text-rose-200 font-display font-bold text-sm">
-            ↓ LOWER
-          </button>
-          <button type="button" ${!canPlay ? 'disabled' : ''} onclick="playDiceRound('higher')"
-            class="btn-game py-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 font-display font-bold text-sm">
-            ↑ HIGHER
-          </button>
-        </div>
-
-        ${diceState.pot > 0 ? `
-          <button type="button" onclick="cashOutDice()"
-            class="btn-game w-full mt-2.5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-display font-bold text-sm">
-            CASH OUT £${diceState.pot}
-          </button>
-        ` : ''}
-      `);
-    }
-
-    function playDiceRound(guess) {
-      if (diceState.pot === 0) {
-        if (gameState.cash < diceState.bet || gameState.energy < 8) {
-          sfx.fail();
-          return;
-        }
-        gameState.cash -= diceState.bet;
-        gameState.energy -= 8;
-        advanceTime(1);
-        diceState.pot = diceState.bet;
-      }
-
-      const stats = getEffectiveStats();
-      let nextRoll = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
-      if (nextRoll === diceState.currentRoll && Math.random() < 0.35 + stats.luck * 0.04) {
-        nextRoll = guess === 'higher' ? Math.min(12, nextRoll + 1) : Math.max(2, nextRoll - 1);
-      }
-
-      const won = (guess === 'higher' && nextRoll > diceState.currentRoll) ||
-                  (guess === 'lower' && nextRoll < diceState.currentRoll);
-
-      diceState.currentRoll = nextRoll;
-      if (won) {
-        sfx.coin();
-        diceState.streak += 1;
-        diceState.pot = Math.round(diceState.pot * 1.65);
-        grantXP(14);
-        renderDiceModal();
-      } else {
+    function workCareerShift() {
+      const c = getCurrentCareer();
+      if (!c || c.id === 'career_unemployed') {
         sfx.fail();
-        spawnToast(`Rolled ${nextRoll} — Bust!`, 'text-rose-400');
-        addLog(`Lost £${diceState.bet} at the Neon Dice table.`);
-        diceState.pot = 0;
-        diceState.streak = 0;
-        saveState();
-        renderAll();
-        renderDiceModal();
+        spawnToast('Apply for a career first!', 'text-amber-300');
+        openCareerModal();
+        return;
       }
-    }
-
-    function cashOutDice() {
-      const winnings = diceState.pot;
-      gameState.cash += winnings;
+      const eCost = c.energyCost || 24;
+      if (gameState.energy < eCost) {
+        sfx.fail();
+        spawnToast(`Need ${eCost} Energy for your shift!`, 'text-rose-400');
+        return;
+      }
+      gameState.energy -= eCost;
+      advanceTime(4);
+      const moodFactor = gameState.mood >= 60 ? 1.15 : 1.0;
+      const totalPay = Math.round(c.shiftPay * moodFactor);
+      gameState.cash += totalPay;
+      gameState.rep += 2;
+      grantXP(42);
       sfx.coin();
-      spawnToast(`Cashed out +£${winnings}!`, 'text-emerald-300');
-      addLog(`Won £${winnings} playing Neon High-Low Dice!`);
-      diceState.pot = 0;
+      spawnToast(`Shift Complete! +£${totalPay}`, 'text-emerald-300');
+      addLog(`Worked 4h shift as ${c.name}: Earned £${totalPay} & +2 Rep.`);
       checkAchievements();
       saveState();
       renderAll();
-      closeCustomModal();
     }
 
-    // NPC Interaction Modal
     function openNpcModal(npcId) {
       const npc = NPCS.find(n => n.id === npcId);
       if (!npc) return;
@@ -2486,12 +2618,81 @@
       const hasGift = gameState.inventory.includes(npc.giftPref);
       const giftItem = ITEMS_DB[npc.giftPref];
 
+      const isHuman = npc.id !== 'barnaby';
+      const isPartner = gameState.partnerId === npc.id;
+      const isSpouse = gameState.spouseId === npc.id;
+      const statusLabel = isSpouse ? '💍 Married Spouse' : isPartner ? '❤️ Dating Partner' : affinity >= 50 ? '💫 Close Friend' : 'Acquaintance';
+
+      let romanceSection = '';
+      if (isHuman) {
+        if (!isPartner && !isSpouse && !gameState.spouseId) {
+          const canDate = affinity >= 40;
+          romanceSection = `
+            <div class="p-3 rounded-2xl bg-pink-950/25 border border-pink-500/35 mb-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-pink-300">💕 Romance & Dating</span>
+                <span class="text-[10px] text-slate-300">${statusLabel}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">
+                ${canDate ? `You and ${npc.name} have a real spark! Ask them out on a date.` : `Build Affinity to 40% (currently ${affinity}%) via Chat/Gifts to start dating.`}
+              </p>
+              <button type="button" ${!canDate ? 'disabled' : ''} onclick="askOutNpc('${npc.id}')"
+                class="btn-game w-full mt-2 py-2 rounded-xl text-xs font-bold ${canDate ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-500'}">
+                ${canDate ? `❤️ Ask ${npc.name} Out (£45)` : `Requires 40% Affinity`}
+              </button>
+            </div>
+          `;
+        } else if (isPartner && !isSpouse) {
+          const canMarry = affinity >= 80 && gameState.homeId !== 'home_room';
+          romanceSection = `
+            <div class="p-3 rounded-2xl bg-pink-950/30 border border-pink-500/45 mb-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-pink-300">❤️ Dating ${npc.name}</span>
+                <span class="text-[10px] font-bold text-pink-200">${affinity}% Love</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="romanticDateNpc('${npc.id}')"
+                  class="btn-game py-2 px-2 rounded-xl bg-pink-500/20 border border-pink-500/40 text-pink-200 text-[11px] font-bold">
+                  🥂 Date Night (£50)
+                </button>
+                <button type="button" ${!canMarry ? 'disabled' : ''} onclick="proposeMarriageNpc('${npc.id}')"
+                  class="btn-game py-2 px-2 rounded-xl text-[11px] font-bold ${canMarry ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                  💍 Propose (£400)
+                </button>
+              </div>
+              ${!canMarry ? `<div class="text-[10px] text-slate-400">Marriage requires 80% Affinity & moving out of Room #4B.</div>` : ''}
+            </div>
+          `;
+        } else if (isSpouse) {
+          const kidsCount = (gameState.children || []).length;
+          const maxKids = (gameState.homeId === 'home_mansion' || gameState.homeId === 'home_palace') ? 4 : gameState.homeId === 'home_penthouse' ? 3 : 2;
+          romanceSection = `
+            <div class="p-3 rounded-2xl bg-gradient-to-r from-pink-950/40 to-amber-950/30 border border-amber-400/50 mb-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">💍 Married • Family Life</span>
+                <span class="text-[10px] font-bold text-pink-300">Kids: ${kidsCount}/${maxKids}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="romanticDateNpc('${npc.id}')"
+                  class="btn-game py-2 px-2 rounded-xl bg-pink-500/20 border border-pink-500/40 text-pink-200 text-[11px] font-bold">
+                  🌙 Romantic Night
+                </button>
+                <button type="button" ${kidsCount >= maxKids ? 'disabled' : ''} onclick="startFamilyWithSpouse('${npc.id}')"
+                  class="btn-game py-2 px-2 rounded-xl text-[11px] font-bold ${kidsCount < maxKids ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                  👶 Have a Child
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
       openCustomModal(`
         <div class="flex items-center justify-between mb-3">
           <button type="button" onclick="closeCustomModal()" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
             ← Back
           </button>
-          <span class="text-[11px] font-bold text-pink-300">Affinity ${affinity}/100</span>
+          <span class="text-[11px] font-bold text-pink-300">${statusLabel} • ${affinity}%</span>
         </div>
 
         <div class="flex items-center gap-3 mb-3">
@@ -2506,6 +2707,8 @@
         <div class="bg-[#0e1322] border border-slate-800 rounded-2xl p-3 text-xs text-slate-200 italic leading-relaxed mb-3">
           "${quote}"
         </div>
+
+        ${romanceSection}
 
         <div class="p-3 rounded-2xl bg-[#1a2136] border ${questDone ? 'border-emerald-500/40' : 'border-amber-500/40'} mb-3">
           <div class="flex items-center justify-between">
@@ -2533,20 +2736,145 @@
       `);
     }
 
-    function hangOutNpc(npcId) {
-      if (gameState.energy < 5) {
+    function askOutNpc(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc || gameState.cash < 45) {
         sfx.fail();
-        spawnToast('Too tired to socialize!', 'text-rose-400');
+        spawnToast('Need £45 for a proper first date!', 'text-rose-400');
         return;
       }
+      gameState.cash -= 45;
+      gameState.partnerId = npcId;
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 12);
+      gameState.mood = 100;
+      advanceTime(2);
+      sfx.levelUp();
+      spawnToast(`❤️ Now dating ${npc.name}!`, 'text-pink-300');
+      addLog(`Went on a rooftop date and started dating ${npc.name}!`);
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    function romanticDateNpc(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc) return;
+      if (gameState.cash < 50 || gameState.energy < 10) {
+        sfx.fail();
+        spawnToast('Need £50 & 10 Energy for date night!', 'text-rose-400');
+        return;
+      }
+      gameState.cash -= 50;
+      gameState.energy -= 10;
+      gameState.mood = 100;
+      gameState.rep += 2;
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 14);
+      advanceTime(2);
+      sfx.itemFound(true);
+      spawnToast(`🥂 Unforgettable night! +14 Love`, 'text-pink-300');
+      addLog(`Spent a romantic evening in New Veridia with ${npc.name}.`);
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    function proposeMarriageNpc(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc || gameState.cash < 400 || gameState.homeId === 'home_room') {
+        sfx.fail();
+        spawnToast('Need £400 & an upgraded home!', 'text-rose-400');
+        return;
+      }
+      gameState.cash -= 400;
+      gameState.spouseId = npcId;
+      gameState.partnerId = npcId;
+      gameState.npcAffinity[npcId] = 100;
+      gameState.rep += 15;
+      gameState.mood = 100;
+      sfx.levelUp();
+      spawnToast(`💍 Married ${npc.name}! +15 Rep`, 'text-amber-300');
+      addLog(`Proposed to ${npc.name} under the neon skyline—you are now married!`);
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    function startFamilyWithSpouse(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc) return;
+      if (!gameState.children) gameState.children = [];
+      const babyNames = ['Leo', 'Aria', 'Milo', 'Nova', 'Elena', 'Kai', 'Sora', 'Lucas', 'Maya', 'Zion'];
+      const suggested = babyNames[gameState.children.length % babyNames.length];
       sfx.click();
-      gameState.energy -= 5;
-      advanceTime(1);
-      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 6);
-      gameState.mood = Math.min(100, gameState.mood + 8);
-      grantXP(18);
-      spawnToast('+6 Affinity • +8 Mood', 'text-pink-300');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <button type="button" onclick="openNpcModal('${npcId}')" class="btn-game px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold">
+            ← Back
+          </button>
+          <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[10px] font-bold uppercase tracking-wider">New Arrival</span>
+        </div>
+
+        <div class="text-center mb-3">
+          <div class="text-4xl mb-1">👶</div>
+          <h3 class="font-display font-bold text-base text-white">Welcome Your Baby!</h3>
+          <p class="text-xs text-slate-300 mt-1">You and <strong class="text-pink-300">${npc.name}</strong> are starting a family. Choose a name for your child:</p>
+        </div>
+
+        <div class="flex gap-2 mb-3">
+          <input id="baby-name-input" type="text" maxlength="16" value="${suggested}" placeholder="Enter baby's name..."
+            class="flex-1 bg-[#0e1322] border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-pink-400" />
+          <button type="button" onclick="document.getElementById('baby-name-input').value=['Leo','Aria','Milo','Nova','Elena','Kai','Sora','Lucas','Maya','Zion'][Math.floor(Math.random()*10)]; sfx.click();"
+            class="btn-game px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
+            🎲
+          </button>
+        </div>
+
+        <button type="button" onclick="confirmNewChild('${npcId}')"
+          class="btn-game w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 font-display font-bold text-xs shadow-lg">
+          💖 Welcome Baby & Gain +10 Rep
+        </button>
+      `);
+    }
+
+    function confirmNewChild(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc) return;
+      if (!gameState.children) gameState.children = [];
+      const inp = document.getElementById('baby-name-input');
+      const chosenName = (inp && inp.value.trim()) ? inp.value.trim() : 'Leo';
+
+      gameState.children.push({
+        name: chosenName,
+        bornDay: gameState.day,
+        icon: gameState.children.length % 2 === 0 ? '👶' : '🧒'
+      });
+      gameState.rep += 10;
+      gameState.mood = 100;
+      advanceTime(3);
+      sfx.levelUp();
+      spawnToast(`👶 Welcome baby ${chosenName}! +10 Rep`, 'text-emerald-300');
+      addLog(`Started a family with ${npc.name}! Welcomed ${chosenName} into your home.`);
       checkAchievements();
+      saveState();
+      renderAll();
+      openNpcModal(npcId);
+    }
+
+    function hangOutNpc(npcId) {
+      const npc = NPCS.find(n => n.id === npcId);
+      if (!npc || gameState.energy < 5) {
+        sfx.fail();
+        spawnToast('Need at least 5 Energy!', 'text-rose-400');
+        return;
+      }
+      gameState.energy -= 5;
+      gameState.mood = Math.min(100, gameState.mood + 10);
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 10);
+      advanceTime(1);
+      grantXP(16);
+      sfx.click();
+      spawnToast(`+10 Affinity with ${npc.name}`, 'text-pink-300');
       saveState();
       renderAll();
       openNpcModal(npcId);
@@ -2554,15 +2882,14 @@
 
     function giftNpc(npcId) {
       const npc = NPCS.find(n => n.id === npcId);
-      const idx = gameState.inventory.indexOf(npc.giftPref);
-      if (idx === -1) return;
+      const idx = gameState.inventory.indexOf(npc?.giftPref);
+      if (!npc || idx === -1) return;
       gameState.inventory.splice(idx, 1);
-      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 22);
-      gameState.rep += 4;
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 25);
+      gameState.rep += 3;
       sfx.itemFound(true);
-      spawnToast(`${npc.name} loved the gift! +22 Affinity`, 'text-pink-300');
-      addLog(`Gifted ${ITEMS_DB[npc.giftPref].name} to ${npc.name}.`);
-      checkAchievements();
+      spawnToast(`${npc.name} loved the gift! +25 Affinity`, 'text-amber-300');
+      addLog(`Gave ${ITEMS_DB[npc.giftPref].name} to ${npc.name}.`);
       saveState();
       renderAll();
       openNpcModal(npcId);
@@ -2574,38 +2901,15 @@
       gameState.completedQuests.push(npcId);
       gameState.cash += npc.quest.rewardCash;
       gameState.rep += npc.quest.rewardRep;
-      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 25);
+      gameState.npcAffinity[npcId] = Math.min(100, (gameState.npcAffinity[npcId] || 0) + 20);
+      grantXP(60);
       sfx.levelUp();
       spawnToast(`Favor Complete! +£${npc.quest.rewardCash}`, 'text-emerald-300');
-      addLog(`Completed ${npc.name}'s favor "${npc.quest.title}" (+£${npc.quest.rewardCash}).`);
+      addLog(`Completed favor "${npc.quest.title}" for ${npc.name}!`);
       checkAchievements();
       saveState();
       renderAll();
       openNpcModal(npcId);
-    }
-
-    /**
-     * ============================================================================
-     * INVENTORY, HOMES, GARAGE & UPGRADE INTERACTIONS
-     * ============================================================================
-     */
-    function buyHome(homeId) {
-      const home = HOMES_LIST.find(h => h.id === homeId);
-      if (!home || gameState.homeId === homeId) return;
-      if (gameState.cash < home.cost || gameState.rep < home.reqRep) {
-        sfx.fail();
-        return;
-      }
-      gameState.cash -= home.cost;
-      gameState.homeId = homeId;
-      gameState.maxEnergy += home.maxEnergyBonus;
-      gameState.energy = gameState.maxEnergy;
-      sfx.levelUp();
-      spawnToast(`Moved into ${home.name}!`, 'text-amber-300');
-      addLog(`Purchased & moved into ${home.name}!`);
-      checkAchievements();
-      saveState();
-      renderAll();
     }
 
     function useOrEquipItem(index) {
@@ -2614,19 +2918,24 @@
       if (!item) return;
 
       if (item.type === 'consumable') {
-        sfx.itemFound(false);
         gameState.inventory.splice(index, 1);
         gameState.energy = Math.min(gameState.maxEnergy, gameState.energy + (item.energy || 0));
         gameState.mood = Math.min(100, gameState.mood + (item.mood || 0));
+        sfx.coin();
         spawnToast(`Used ${item.name}!`, 'text-emerald-300');
-      } else if (item.type === 'gear' || item.type === 'vehicle') {
-        sfx.click();
-        const slot = item.type;
-        gameState.equipped[slot] = gameState.equipped[slot] === itemId ? null : itemId;
-        spawnToast(gameState.equipped[slot] ? `Equipped ${item.name}` : `Unequipped ${item.name}`, 'text-cyan-300');
       } else if (item.type === 'mystery') {
         gameState.inventory.splice(index, 1);
-        buyShopItem('mystery_box', 0);
+        gameState.cash += item.price;
+        buyShopItem('mystery_box');
+        return;
+      } else if (item.type === 'gear') {
+        gameState.equipped.gear = gameState.equipped.gear === itemId ? null : itemId;
+        sfx.click();
+        spawnToast(gameState.equipped.gear ? `Equipped ${item.name}` : `Unequipped ${item.name}`, 'text-cyan-300');
+      } else if (item.type === 'vehicle') {
+        gameState.equipped.vehicle = gameState.equipped.vehicle === itemId ? null : itemId;
+        sfx.click();
+        spawnToast(gameState.equipped.vehicle ? `Driving ${item.name}` : `Parked ${item.name}`, 'text-cyan-300');
       }
       checkAchievements();
       saveState();
@@ -2681,7 +2990,7 @@
 
     /**
      * ============================================================================
-     * TAB VIEWS RENDERING (With Clear Goals, Visual Assets & Back Navigation)
+     * TAB VIEWS RENDERING
      * ============================================================================
      */
     function renderAll() {
@@ -2690,7 +2999,6 @@
       const career = getCurrentCareer();
       const cityEv = getActiveCityEvent();
 
-      // Top HUD
       document.getElementById('hud-avatar').innerHTML = renderPlayerSvg(gameState.avatarId, 34);
       document.getElementById('hud-name').textContent = gameState.name;
       document.getElementById('hud-level').textContent = `LV ${gameState.level}${gameState.legacy > 0 ? ` ★${gameState.legacy}` : ''}`;
@@ -2708,67 +3016,72 @@
       document.getElementById('hud-rep-text').textContent = gameState.rep;
       document.getElementById('hud-title-text').textContent = getRepTitle(gameState.rep);
 
-      // Banner Info
       const loc = LOCATIONS.find(l => l.id === gameState.location) || LOCATIONS[0];
       document.getElementById('banner-loc-icon').textContent = loc.id === 'bedroom' ? home.icon : loc.icon;
       document.getElementById('banner-loc-name').textContent = loc.id === 'bedroom' ? home.name : loc.name;
       document.getElementById('banner-loc-sub').textContent = loc.id === 'bedroom' ? home.desc : loc.desc;
       document.getElementById('banner-day-time').textContent = `DAY ${gameState.day} • ${formatHour(gameState.hour)} (${getTimePeriod(gameState.hour)})`;
-      const weatherIcon = { Clear: '🌙', Drizzle: '🌦️', 'Neon Fog': '🌫️', Downpour: '⛈️' }[gameState.weather] || '🌦️';
-      document.getElementById('banner-weather').textContent = `${weatherIcon} ${gameState.weather}`;
 
-      // Live City News Ticker
-      document.getElementById('city-news-text').textContent = `${cityEv.headline} ${cityEv.desc}`;
-      document.getElementById('city-news-badge').textContent = cityEv.badge;
+      const wIcons = { Clear: '🌙', Drizzle: '🌦️', 'Neon Fog': '🌫️', Downpour: '⛈️' };
+      document.getElementById('banner-weather').textContent = `${wIcons[gameState.weather] || '🌦️'} ${gameState.weather}`;
 
-      // Update Nav Buttons
+      document.getElementById('city-news-text').textContent = cityEv.headline;
+      document.getElementById('city-news-badge').textContent = `${cityEv.badge} ›`;
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isCurrent = btn.dataset.tab === gameState.activeTab;
+        const active = btn.dataset.tab === gameState.activeTab;
         btn.className = `nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl ${
-          isCurrent ? 'text-cyan-400 bg-cyan-500/12 font-bold' : 'text-slate-400 hover:text-slate-200 font-semibold'
+          active ? 'text-cyan-400 bg-cyan-500/15 font-bold' : 'text-slate-400 hover:text-slate-200 font-semibold'
         }`;
       });
 
-      const viewport = document.getElementById('main-viewport');
-      if (gameState.activeTab === 'actions') renderActionsTab(viewport, loc, stats);
-      else if (gameState.activeTab === 'city') renderCityTab(viewport);
-      else if (gameState.activeTab === 'assets') renderLifestyleTab(viewport);
-      else if (gameState.activeTab === 'bag') renderBagTab(viewport, stats);
-      else if (gameState.activeTab === 'life') renderProfileTab(viewport, stats);
+      const view = document.getElementById('main-viewport');
+      if (gameState.activeTab === 'actions') renderActionsTab(view, loc, stats);
+      else if (gameState.activeTab === 'city') renderCityTab(view);
+      else if (gameState.activeTab === 'assets') renderLifestyleTab(view);
+      else if (gameState.activeTab === 'bag') renderBagTab(view, stats);
+      else if (gameState.activeTab === 'life') renderProfileTab(view, stats);
     }
 
     function renderPinnedGoalCard() {
-      const goal = getActiveMilestone();
-      if (!goal) return '';
-      const cur = goal.progress(gameState);
-      const pct = Math.min(100, Math.round((cur / goal.target) * 100));
-      const ready = cur >= goal.target;
+      const m = getActiveMilestone();
+      if (!m) {
+        return `
+          <div class="p-3 rounded-2xl bg-gradient-to-r from-amber-500/15 to-purple-500/15 border border-amber-400/40 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">👑 City Sovereign</div>
+              <div class="text-xs text-slate-200 font-semibold">All main story milestones conquered! Keep expanding your empire.</div>
+            </div>
+            <span class="text-xl">🏆</span>
+          </div>
+        `;
+      }
+      const prog = m.progress(gameState);
+      const pct = Math.min(100, Math.round((prog / m.target) * 100));
+      const ready = prog >= m.target;
+      const progLabel = m.unit === '£' ? `£${prog.toLocaleString()} / £${m.target.toLocaleString()}` : `${prog} / ${m.target}`;
 
       return `
-        <div class="p-3 rounded-2xl bg-gradient-to-r from-[#172038] to-[#1d1836] border ${ready ? 'border-amber-400 glow-cyan' : 'border-cyan-500/35'} shadow-md">
+        <div class="p-3 rounded-2xl bg-[#151c30] border ${ready ? 'border-amber-400 glow-cyan' : 'border-cyan-500/35'}">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm">🎯</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Current Objective</span>
-            </div>
-            <span class="font-mono-num text-[10px] font-bold text-emerald-300">Reward: £${goal.rewardCash} • +${goal.rewardRep} Rep</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-1">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white">${goal.title}</div>
-              <div class="text-[10px] text-slate-300 truncate">${goal.desc}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">🎯 Current Goal</span>
+                <span class="font-mono-num text-[10px] text-slate-400">(${progLabel})</span>
+              </div>
+              <div class="font-display font-bold text-xs text-white truncate mt-0.5">${m.title} — <span class="font-normal text-slate-300">${m.desc}</span></div>
             </div>
             ${ready ? `
-              <button type="button" onclick="claimMilestoneQuest('${goal.id}')"
-                class="btn-game shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-xs">
+              <button type="button" onclick="claimMilestoneQuest('${m.id}')"
+                class="btn-game shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-xs shadow-md">
                 CLAIM!
               </button>
             ` : `
-              <span class="shrink-0 font-mono-num text-xs font-bold text-cyan-300">${goal.unit}${cur}/${goal.unit}${goal.target}</span>
+              <span class="shrink-0 font-mono-num text-[10px] font-bold text-emerald-400">+£${m.rewardCash}</span>
             `}
           </div>
-          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-2">
-            <div class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-300" style="width: ${pct}%"></div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
+            <div class="h-full ${ready ? 'bg-amber-400' : 'bg-cyan-400'} transition-all duration-300" style="width: ${pct}%"></div>
           </div>
         </div>
       `;
@@ -2779,7 +3092,6 @@
       const cityEv = getActiveCityEvent();
       const isBoostedLoc = cityEv.district === loc.id;
 
-      // Top quick navigation header when away from Home Base
       const topBar = loc.id !== 'bedroom' ? `
         <div class="flex items-center justify-between bg-[#121728] border border-slate-800 rounded-xl px-3 py-2">
           <button type="button" onclick="travelTo('bedroom')" class="btn-game text-xs font-bold text-cyan-300 flex items-center gap-1">
@@ -2939,14 +3251,30 @@
       renderAll();
     }
 
-    // NEW LIFESTYLE & ASSETS SHOWCASE TAB (Homes, Mansions, Cars, Career, Contacts)
     function renderLifestyleTab(container) {
       const home = getCurrentHome();
       const career = getCurrentCareer();
       const vehicle = gameState.equipped.vehicle ? ITEMS_DB[gameState.equipped.vehicle] : null;
       const dailyIncome = getDailyPassiveTotal();
+      const partnerNpc = NPCS.find(n => n.id === (gameState.spouseId || gameState.partnerId));
+      const kids = gameState.children || [];
 
-      // Visual Estate & Garage Showcase Card
+      const familyBannerHtml = partnerNpc ? `
+        <div class="mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span>${gameState.spouseId ? '💍' : '❤️'}</span>
+            <span class="text-slate-300">${gameState.spouseId ? 'Spouse' : 'Partner'}: <strong class="text-pink-300">${partnerNpc.name}</strong></span>
+          </div>
+          <span class="text-[11px] font-semibold text-amber-300">
+            ${kids.length > 0 ? `👨‍👩‍👧‍👦 Kids: ${kids.map(k => k.name).join(', ')}` : 'No kids yet'}
+          </span>
+        </div>
+      ` : `
+        <div class="mt-2.5 pt-2 border-t border-slate-800/80 text-[10px] text-slate-400 flex items-center justify-between">
+          <span>💔 Single — Meet Contacts below to date, marry & start a family!</span>
+        </div>
+      `;
+
       const showcaseHtml = `
         <div class="rounded-2xl bg-gradient-to-br from-[#19223c] via-[#151b2e] to-[#231738] border border-cyan-500/35 p-3.5 shadow-lg">
           <div class="flex items-center justify-between mb-2.5">
@@ -2969,18 +3297,18 @@
                 <div class="text-[11px] font-bold text-white truncate mt-0.5">${vehicle ? vehicle.model : 'On Foot'}</div>
               </div>
             </button>
-            <div class="p-2.5 rounded-xl bg-slate-950/65 border border-slate-800 flex flex-col items-center justify-between">
+            <button type="button" onclick="openCareerModal()" class="btn-game p-2.5 rounded-xl bg-slate-950/65 hover:border-cyan-400/50 border border-slate-800 flex flex-col items-center justify-between">
               <div class="text-2xl my-1">${career.icon}</div>
               <div class="w-full">
                 <div class="text-[9px] uppercase text-slate-400 font-bold">Career</div>
                 <div class="text-[11px] font-bold text-white truncate mt-0.5">${career.name}</div>
               </div>
-            </div>
+            </button>
           </div>
+          ${familyBannerHtml}
         </div>
       `;
 
-      // Real Estate Ladder (From Rented Room to Hilltop Mansion)
       const homesHtml = HOMES_LIST.map(h => {
         const isCurrent = gameState.homeId === h.id;
         const ownedIdx = HOMES_LIST.findIndex(x => x.id === gameState.homeId);
@@ -3011,10 +3339,10 @@
         `;
       }).join('');
 
-      // Contacts / Inner Circle Section
       const npcCards = NPCS.map(npc => {
         const aff = gameState.npcAffinity[npc.id] || 0;
         const questDone = gameState.completedQuests.includes(npc.id);
+        const relBadge = gameState.spouseId === npc.id ? '💍' : gameState.partnerId === npc.id ? '❤️' : '';
         return `
           <button type="button" onclick="openNpcModal('${npc.id}')"
             class="btn-game w-full text-left p-2.5 rounded-2xl bg-[#151b2e] hover:bg-[#1c243d] border border-slate-800 flex items-center justify-between gap-2.5">
@@ -3022,7 +3350,7 @@
               ${renderNpcSvg(npc, 40)}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-display font-bold text-xs text-white truncate">${npc.name}</span>
+                  <span class="font-display font-bold text-xs text-white truncate">${npc.name} ${relBadge}</span>
                   ${questDone ? '<span class="text-[10px] text-emerald-400 font-bold">✓</span>' : ''}
                 </div>
                 <div class="text-[10px] text-cyan-300">${npc.role}</div>
@@ -3041,23 +3369,28 @@
           <button type="button" onclick="gameState.activeTab='actions'; sfx.tab(); renderAll();" class="btn-game text-xs font-bold text-cyan-300">
             ← Back
           </button>
-          <h3 class="font-display font-bold text-sm text-white">Real Estate, Cars & Contacts</h3>
-          <button type="button" onclick="openBusinessModal()" class="btn-game text-[11px] font-bold text-emerald-300">
-            🏢 Businesses
-          </button>
+          <h3 class="font-display font-bold text-sm text-white">Real Estate, Careers & Family</h3>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openStockMarketModal()" class="btn-game text-[11px] font-bold text-amber-300">
+              📈 Mkt
+            </button>
+            <button type="button" onclick="openBusinessModal()" class="btn-game text-[11px] font-bold text-emerald-300">
+              🏢 Biz
+            </button>
+          </div>
         </div>
 
         ${showcaseHtml}
 
         <div class="flex items-center justify-between px-1 pt-1">
-          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-amber-300">🏰 Real Estate & Mansions</h4>
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-amber-300">🏰 Real Estate (8 Properties)</h4>
           <button type="button" onclick="openShopModal('cars')" class="btn-game text-[11px] font-bold text-cyan-300">
             🏎️ Car Showroom →
           </button>
         </div>
         <div class="space-y-2">${homesHtml}</div>
 
-        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-pink-300 px-1 pt-1">📱 City Contacts & Favors</h4>
+        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-pink-300 px-1 pt-1">📱 Contacts, Romance & Family</h4>
         <div class="space-y-2">${npcCards}</div>
       `;
     }
@@ -3311,10 +3644,8 @@
       renderAll();
     };
 
-    // Identity Editor Trigger
     document.getElementById('open-identity-btn').onclick = () => openIdentityModal();
 
-    // Bottom Navigation Listeners
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.onclick = () => {
         sfx.tab();
@@ -3324,7 +3655,6 @@
       };
     });
 
-    // Audio Modal Controls
     function syncAudioUI() {
       const mBtn = document.getElementById('toggle-mute-btn');
       const icon = document.getElementById('audio-icon-indicator');
@@ -3400,7 +3730,6 @@
       showCreationScreen();
     };
 
-    // Boot Application
     window.onload = () => {
       const skyline = new SkylineRenderer('city-canvas');
       skyline.draw();
