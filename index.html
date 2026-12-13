@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>AFTER HOURS — Endless Life RPG</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,12 +30,19 @@
       user-select: none;
     }
 
+    html {
+      background-color: #0d0f1a;
+      min-height: 100dvh;
+    }
+
     body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at 50% 20%, #161b33 0%, #07080f 75%);
+      background-color: #0d0f1a;
+      background-image: radial-gradient(circle at 50% 20%, #161b33 0%, #0d0f1a 75%);
       color: #f1f5f9;
       font-family: 'Inter', sans-serif;
+      min-height: 100dvh;
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
@@ -44,12 +54,26 @@
     .font-display { font-family: 'Space Grotesk', sans-serif; }
     .font-mono-num { font-family: 'JetBrains Mono', monospace; }
 
+    /* Safe Area Insets for iOS Notch / Dynamic Island & Home Indicator */
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .safe-bottom {
+      padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .safe-screen {
+      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
     /* 9:16 Portrait Mobile Shell on Desktop, Fullscreen on Mobile */
     #app-shell {
       width: 100%;
       height: 100dvh;
       max-width: 440px;
-      background-color: var(--bg-phone);
+      background-color: #0d0f1a;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -139,7 +163,7 @@
     <div id="toast-layer" class="inset-0 pointer-events-none absolute z-50 overflow-hidden"></div>
 
     <!-- CHARACTER CREATION OVERLAY (Shown on first boot or New Legacy) -->
-    <div id="creation-screen" class="hidden absolute inset-0 z-40 bg-[#0b0e18] flex flex-col justify-between p-5 overflow-y-auto game-scroll">
+    <div id="creation-screen" class="hidden absolute inset-0 z-40 bg-[#0d0f1a] flex flex-col justify-between px-5 safe-screen overflow-y-auto game-scroll">
       <div>
         <div class="flex items-center justify-between mb-3">
           <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-widest uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">New Veridia • Arrival</span>
@@ -185,7 +209,7 @@
     </div>
 
     <!-- TOP HUD & ANIMATED CITY CANVAS -->
-    <header class="shrink-0 bg-[#0d111e] border-b border-slate-800/90 z-20">
+    <header class="shrink-0 bg-[#0d0f1a] border-b border-slate-800/90 z-20 safe-top">
       <!-- Top Resource Strip -->
       <div class="px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -278,7 +302,7 @@
     </main>
 
     <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="shrink-0 bg-[#0c101c]/95 backdrop-blur-md border-t border-slate-800/90 px-2 py-1.5 grid grid-cols-5 gap-1 z-20">
+    <nav class="shrink-0 bg-[#0c101c]/95 backdrop-blur-md border-t border-slate-800/90 px-2 pt-1.5 safe-bottom grid grid-cols-5 gap-1 z-20">
       <button data-tab="actions" class="nav-btn btn-game flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-400 bg-cyan-500/10">
         <span class="text-lg leading-none">⚡</span>
         <span class="text-[10px] font-bold mt-1">Hustle</span>
